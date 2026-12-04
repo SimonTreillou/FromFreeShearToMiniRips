@@ -10,10 +10,20 @@ Non-dimensional: sigma delta / U0, k delta. Re = U0 delta / nu, conf = delta / h
 
 | name | Re | conf | dz_per_delta | adv | csound | bulk_beta | nbq_wdif | U0 | nu | kdelta_max_sim | sigma_max_sim_nd | sigma_max_lsa_t0_nd | sigma_max_lsa_mean_nd | err_vs_lsa_mean_pct |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Re0005 | 5 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.25 | 0.005 | 0.1111 | -0.01737 | 0.01364 | -0.02239 | -22.42 |
+| Re0010 | 10 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.25 | 0.0025 | 0.1111 | -0.009623 | 0.03481 | -0.01022 | -5.82 |
+| Re0050 | 50 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.25 | 0.0005 | 0.2223 | 0.06828 | 0.1174 | 0.06272 | 8.87 |
+| conf05 | 500 | 0.05 | 10 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1714 | 0.1866 | 0.1711 | 0.15 |
 | res05 | 500 | 0.1 | 5 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1601 | 0.1812 | 0.1635 | -2.07 |
+| res20 | 500 | 0.1 | 20 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1653 | 0.1812 | 0.1649 | 0.2 |
 
 Figures:
+- [Re0005](step1/figs/Re0005.png)
+- [Re0010](step1/figs/Re0010.png)
+- [Re0050](step1/figs/Re0050.png)
+- [conf05](step1/figs/conf05.png)
 - [res05](step1/figs/res05.png)
+- [res20](step1/figs/res20.png)
 
 ## Step 1b: undertow-like profiles, 2DV, flat bottom
 
