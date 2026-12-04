@@ -24,12 +24,12 @@ BASE = dict(
     dx_over_dz=1.0,
     csound=20.0,        # NBQ sound speed [m/s]
     cfl_ac=0.3,         # c_s * dtfast / dx
-    bulk_beta=0.3,      # NBQ bulk viscosity visc2_nbq * dtfast / dx^2. Needed:
+    bulk_beta=0.3,      # NBQ bulk viscosity visc2_nbq * dtfast * sum(1/dx_i^2). Needed:
                         # with visc2_nbq = 0 any mean current (even uniform,
                         # unsheared) blows up through a surface mode; linear
                         # KH growth is unchanged between beta = 0.075 and 0.3.
     ndtfast=20,
-    t_end_nd=120.0,     # run length in delta/U0
+    t_end_nd=70.0,      # run length in delta/U0 (linear phase ends near 45)
     out_dt_nd=1.25,     # output interval in delta/U0
     amp_w_nd=1e-4,      # seed max|w'| / U0
     kseed_delta=1.5,    # seed all x-modes with k*delta <= this
@@ -58,7 +58,10 @@ def derived(c):
     dtfast = c["cfl_ac"] * d["dx"] / c["csound"]
     d["dt"] = c["ndtfast"] * dtfast
     d["dtfast"] = dtfast
-    d["visc2_nbq"] = c["bulk_beta"] * d["dx"] ** 2 / dtfast
+    # bulk_beta = visc2_nbq * dtfast * sum over horizontal directions of 1/dx^2
+    # (explicit diffusion: must stay below 1/2; in 3D both directions count)
+    inv2 = 1.0 / d["dx"] ** 2 + (1.0 / d["dy"] ** 2 if d["MMm"] > 1 else 0.0)
+    d["visc2_nbq"] = c["bulk_beta"] / (dtfast * inv2)
     tU = c["delta"] / c["U0"]
     d["nwrt"] = max(1, int(round(c["out_dt_nd"] * tU / d["dt"])))
     d["out_dt"] = d["nwrt"] * d["dt"]
@@ -90,7 +93,7 @@ def make_cases():
         add(f"Re{Re:04d}", Re=float(Re))
     # low Re (surf-zone eddy viscosity range): slower growth, longer runs
     for Re in (5, 10, 20):
-        add(f"Re{Re:04d}", Re=float(Re), t_end_nd=250.0, out_dt_nd=2.5)
+        add(f"Re{Re:04d}", Re=float(Re), t_end_nd=160.0, out_dt_nd=2.5)
     # confinement delta/h, by changing the depth at fixed delta
     for conf in (0.05, 0.2, 0.3, 0.4):
         add(f"conf{int(round(conf*100)):02d}", h=BASE["delta"] / conf,

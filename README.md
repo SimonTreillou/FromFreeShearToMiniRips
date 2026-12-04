@@ -8,7 +8,7 @@ beach with possible mini-rips.
 | 1  | 2DV, flat bottom, no waves, tanh shear layer, initial-value problem. Validation against linear stability analysis (LSA); sensitivity to Re (5 to 2000), shear, confinement, numerics | sweep running |
 | 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | set up, runs after step 1 |
 | 2a | as 1, planar sloping bottom, initial-value problem | waits for the basin geometry |
-| 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary run after step 1b |
+| 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run (delta/dz = 5) after step 1b |
 | 3  | 3D + sloping bottom, no waves; onshore surface stress drives a pseudo-undertow (setup plus return flow) | waits for the basin geometry |
 | 4a | as 3, undertow-shaped wave-averaged forcing **without** vortex force | not started |
 | 4b | as 4a **with** vortex force (Stokes drift x vorticity, Craik-Leibovich) | not started |
@@ -75,6 +75,17 @@ python3 run_cases.py run all --cores 4
 python3 analyse.py                   # results/step1/
 ```
 
+Steps 1b and 2b reuse the step-1 templates and runner:
+
+```bash
+cd step1b_undertow_2dv && python3 run_cases.py setup all && python3 run_cases.py run all
+python3 ../step1_free_shear_2dv/analyse.py --runs runs --out ../results/step1b
+cd ../step2b_free_shear_3d && python3 run_cases.py setup all && python3 run_cases.py run all
+python3 analyse.py                   # results/step2b/
+```
+
+Cost on 4 cores: about 2e-6 to 5e-6 core-seconds per cell and time step.
+
 ## Numerical notes (step 1)
 
 - Non-hydrostatic (`NBQ`) is required. KH billows have aspect ratio O(1), and
@@ -85,9 +96,11 @@ python3 analyse.py                   # results/step1/
 - The NBQ bulk viscosity `visc2_nbq` must be > 0 when there is a mean current.
   With `visc2_nbq = 0`, a uniform current with no shear and no perturbation
   structure blows up through a free-surface mode within a few seconds. The
-  setting used is beta = visc2_nbq dt_fast / dx^2 = 0.3, close to the stock
-  `KH_INST` test case. Linear KH growth rates were identical for beta = 0.075
-  and 0.3 (case `bulk01` checks beta = 0.1).
+  setting used is beta = visc2_nbq dt_fast * sum_i 1/dx_i^2 = 0.3, summed
+  over the horizontal directions, close to the stock `KH_INST` test case.
+  Linear KH growth rates were identical for beta = 0.075 and 0.3 (case
+  `bulk01` checks beta = 0.1). It is an explicit diffusion, so beta must stay
+  below 1/2: a 3D run with 0.3 per direction (total 0.6) blew up at step 4.
 - The LSA assumes a rigid lid. Fr = U0/sqrt(gh) is below 0.16 in all cases.
 - The shear layer is not forced: it thickens by viscous diffusion. The
   analysis therefore also runs the LSA on the simulated mean profile over the

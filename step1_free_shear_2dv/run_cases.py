@@ -47,13 +47,22 @@ def git_commit(path):
         return "unknown"
 
 
-def setup(name):
+def renml(name):
+    """Rewrite croco.nml and case.json from the current case definition,
+    without regenerating inputs or recompiling (run-length changes only)."""
     c = CASES[name]
     d = derived(c)
     rd = os.path.join(RUNS, name)
-    os.makedirs(rd, exist_ok=True)
+    fill("croco.nml", os.path.join(rd, "croco.nml"), template_values(c, d))
+    meta = json.load(open(os.path.join(rd, "case.json")))
+    meta.update(case=c, derived=d)
+    with open(os.path.join(rd, "case.json"), "w") as f:
+        json.dump(meta, f, indent=1, default=float)
+    print(f"{name}: t_end={d['t_end']:.1f}s steps={d['nsteps']}")
 
-    vals = dict(name=name, mpi="define" if c["np_xi"] > 1 else "undef",
+
+def template_values(c, d):
+    vals = dict(name=c["name"], mpi="define" if ncores(c["name"]) > 1 else "undef",
                 ns_periodic="define" if d["MMm"] > 1 else "undef", nbq_wdif="define" if c["nbq_wdif"] else "undef",
                 pgf_flat="define", LLm=d["LLm"], MMm=d["MMm"], N=d["N"],
                 np_xi=c["np_xi"], np_eta=c.get("np_eta", 1), dt=f"{d['dt']:.6e}",
@@ -63,6 +72,16 @@ def setup(name):
                 csound=c["csound"], visc2_nbq=f"{d['visc2_nbq']:.6e}", nwrt=d["nwrt"], nrst=d["nsteps"],
                 nu=f"{d['nu']:.6e}", out_v=".true." if d["MMm"] > 1 else ".false.")
     vals.update(ADV[c["adv"]])
+    return vals
+
+
+def setup(name):
+    c = CASES[name]
+    d = derived(c)
+    rd = os.path.join(RUNS, name)
+    os.makedirs(rd, exist_ok=True)
+
+    vals = template_values(c, d)
     fill("cppdefs.h", os.path.join(rd, "cppdefs.h"), vals)
     fill("param.h", os.path.join(rd, "param.h"), vals)
     fill("croco.nml", os.path.join(rd, "croco.nml"), vals)
@@ -140,7 +159,7 @@ def run_all(names, cores):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["list", "setup", "run"])
+    ap.add_argument("action", choices=["list", "setup", "renml", "run"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--cores", type=int, default=4)
     a = ap.parse_args()
@@ -154,6 +173,9 @@ def main():
     elif a.action == "setup":
         for n in names:
             setup(n)
+    elif a.action == "renml":
+        for n in names:
+            renml(n)
     else:
         run_all(names, a.cores)
 

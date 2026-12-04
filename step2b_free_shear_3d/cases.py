@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 from cases import BASE, derived   # noqa: E402,F401  (step-1 definitions)
 
 BASE3D = copy.deepcopy(BASE)
-BASE3D.update(n_lambda=2, n_lambda_y=1, lseed_delta=1.5, dz_per_delta=8,
+BASE3D.update(n_lambda=2, n_lambda_y=1, lseed_delta=1.5, dz_per_delta=5,
               t_end_nd=100.0, out_dt_nd=2.5, np_xi=2, np_eta=2)
 
 
