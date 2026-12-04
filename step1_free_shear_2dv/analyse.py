@@ -138,7 +138,7 @@ def plot_case(name, res, t, A, k, ms, mask, D, c, d):
     i_lin = np.where(mask)[0][-1] if mask.any() else i_end
     pc = ax[2].pcolormesh(x / dl, D["zr"] / dl, D["dye"][i_end], cmap="RdBu_r",
                           vmin=0, vmax=1, shading="auto")
-    ax[2].set_aspect("equal"); ax[2].set_xlabel(r"$x/\delta$"); ax[2].set_ylabel(r"$z/\delta$")
+    ax[2].set_aspect("equal"); ax[2].set_xlabel(f"$x/{L}$"); ax[2].set_ylabel(f"$z/{L}$")
     ax[2].set_title(f"dye at $tU/{L}$={tn[i_end]:.0f}")
     fig.colorbar(pc, ax=ax[2], shrink=0.7)
     fig.tight_layout()

@@ -55,6 +55,12 @@ NOTES = """## Method notes
   numerical notes in the top-level README and `dt_tests.csv`. Flagged for
   review: `step1b_ndtfast20/` holds the first step-1b runs (ndtfast = 20), in
   which max |w| at the surface reached about 1.5 m/s.
+- Step 1b reruns (ndtfast = 5): max |w| at the surface stays at or below 4.6e-7 m/s
+  over each run. max |w| stays below 0.01 Us, so the fit window runs to
+  t_end. The base flow is unforced: the mean surface current drops from
+  0.29 to 0.23 m/s (par_Re1e4) and from 0.28 to 0.11 m/s (bl10_Re1e3)
+  over the run, and ln A_m(t) is curved (e.g. bl10_Re1e4): the
+  single-slope fit and the window-averaged LSA are not strictly comparable.
 - Step 1 (ndtfast = 20): surface w at the end of each fit window is at most
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s

@@ -61,7 +61,20 @@ Figures:
 
 ## Step 1b: undertow-like profiles, 2DV, flat bottom
 
-No finished case yet.
+Non-dimensional with the surface velocity Us and depth h: sigma h / Us, k h (columns named *kdelta*/*_nd* as in step 1). Re_h = Us h / nu. Negative rates: least damped mode.
+
+| name | profile | Re_h | nu | kdelta_max_sim | sigma_max_sim_nd | sigma_max_lsa_t0_nd | sigma_max_lsa_mean_nd | err_vs_lsa_mean_pct |
+|---|---|---|---|---|---|---|---|---|
+| bl10_Re1e3 | undertow_bl | 1000 | 0.0003 | 1.482 | 0.003702 | -0.1863 | -0.002994 | -223.7 |
+| bl10_Re1e4 | undertow_bl | 10000 | 3e-05 | 7.41 | 0.08144 | 0.2763 | 0.1217 | -33.1 |
+| bl10_Re3e3 | undertow_bl | 3000 | 0.0001 | 1.482 | -0.01098 | -0.1204 | 0.005706 | -292.5 |
+| par_Re1e4 | undertow | 10000 | 3e-05 | 1.482 | -0.01575 | -0.05237 | -0.03583 | -56.06 |
+
+Figures:
+- [bl10_Re1e3](step1b/figs/bl10_Re1e3.png)
+- [bl10_Re1e4](step1b/figs/bl10_Re1e4.png)
+- [bl10_Re3e3](step1b/figs/bl10_Re3e3.png)
+- [par_Re1e4](step1b/figs/par_Re1e4.png)
 
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
 
@@ -85,6 +98,12 @@ No finished case yet.
   numerical notes in the top-level README and `dt_tests.csv`. Flagged for
   review: `step1b_ndtfast20/` holds the first step-1b runs (ndtfast = 20), in
   which max |w| at the surface reached about 1.5 m/s.
+- Step 1b reruns (ndtfast = 5): max |w| at the surface stays at or below 4.6e-7 m/s
+  over each run. max |w| stays below 0.01 Us, so the fit window runs to
+  t_end. The base flow is unforced: the mean surface current drops from
+  0.29 to 0.23 m/s (par_Re1e4) and from 0.28 to 0.11 m/s (bl10_Re1e3)
+  over the run, and ln A_m(t) is curved (e.g. bl10_Re1e4): the
+  single-slope fit and the window-averaged LSA are not strictly comparable.
 - Step 1 (ndtfast = 20): surface w at the end of each fit window is at most
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s
