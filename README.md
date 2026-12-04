@@ -5,8 +5,8 @@ beach with possible mini-rips.
 
 | Step | Configuration | Status |
 |------|---------------|--------|
-| 1  | 2DV, flat bottom, no waves, tanh shear layer, initial-value problem. Validation against linear stability analysis (LSA); sensitivity to Re (5 to 2000), shear, confinement, numerics | sweep running |
-| 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | set up, runs after step 1 |
+| 1  | 2DV, flat bottom, no waves, tanh shear layer, initial-value problem. Validation against linear stability analysis (LSA); sensitivity to Re (5 to 2000), shear, confinement, numerics | done: 23 cases (see results/README.md) |
+| 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | running |
 | 2a | as 1, planar sloping bottom, initial-value problem | waits for the basin geometry |
 | 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run (delta/dz = 5) after step 1b |
 | 3  | 3D + sloping bottom, no waves; onshore surface stress drives a pseudo-undertow (setup plus return flow) | waits for the basin geometry |

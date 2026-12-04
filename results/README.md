@@ -18,12 +18,21 @@ Non-dimensional: sigma delta / U0, k delta. Re = U0 delta / nu, conf = delta / h
 | Re0250 | 250 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.25 | 0.0001 | 0.4446 | 0.1461 | 0.1781 | 0.1443 | 1.23 |
 | Re1000 | 1000 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.25 | 2.5e-05 | 0.4446 | 0.1732 | 0.1827 | 0.1743 | -0.59 |
 | Re2000 | 2000 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.25 | 1.25e-05 | 0.4446 | 0.1776 | 0.1835 | 0.1792 | -0.89 |
+| U010 | 200 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.1 | 5e-05 | 0.3335 | 0.14 | 0.1646 | 0.1386 | 0.97 |
 | U050 | 1000 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.5 | 5e-05 | 0.4446 | 0.1713 | 0.1827 | 0.1742 | -1.65 |
 | base | 500 | 0.1 | 10 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1644 | 0.1812 | 0.165 | -0.41 |
+| bulk01 | 500 | 0.1 | 10 | C4 | 20 | 0.1 | True | 0.25 | 5e-05 | 0.4446 | 0.1644 | 0.1812 | 0.165 | -0.41 |
 | conf05 | 500 | 0.05 | 10 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1714 | 0.1866 | 0.1711 | 0.15 |
 | conf20 | 500 | 0.2 | 10 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.08985 | 0.1274 | 0.09304 | -3.42 |
+| conf30 | 500 | 0.3 | 10 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.2223 | 0.01362 | 0.03392 | 0.01369 | -0.54 |
+| conf40 | 500 | 0.4 | 10 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.1111 | -0.001449 | -0.004476 | -0.005573 | -73.99 |
+| cs10 | 500 | 0.1 | 10 | C4 | 10 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1642 | 0.1812 | 0.165 | -0.45 |
+| cs40 | 500 | 0.1 | 10 | C4 | 40 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1644 | 0.1812 | 0.165 | -0.39 |
+| nowdif | 500 | 0.1 | 10 | C4 | 20 | 0.3 | False | 0.25 | 5e-05 | 0.4446 | 0.1644 | 0.1814 | 0.1653 | -0.56 |
 | res05 | 500 | 0.1 | 5 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1601 | 0.1812 | 0.1635 | -2.07 |
 | res20 | 500 | 0.1 | 20 | C4 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1653 | 0.1812 | 0.1649 | 0.2 |
+| weno5 | 500 | 0.1 | 10 | WENO5 | 20 | 0.3 | True | 0.25 | 5e-05 | 0.4446 | 0.1653 | 0.1812 | 0.165 | 0.13 |
+| weno5_nu0 | inf | 0.1 | 10 | WENO5 | 20 | 0.3 | True | 0.25 | 0 | 0.4446 | 0.1829 | 0.1843 | 0.1843 | -0.79 |
 
 Figures:
 - [Re0005](step1/figs/Re0005.png)
@@ -34,12 +43,21 @@ Figures:
 - [Re0250](step1/figs/Re0250.png)
 - [Re1000](step1/figs/Re1000.png)
 - [Re2000](step1/figs/Re2000.png)
+- [U010](step1/figs/U010.png)
 - [U050](step1/figs/U050.png)
 - [base](step1/figs/base.png)
+- [bulk01](step1/figs/bulk01.png)
 - [conf05](step1/figs/conf05.png)
 - [conf20](step1/figs/conf20.png)
+- [conf30](step1/figs/conf30.png)
+- [conf40](step1/figs/conf40.png)
+- [cs10](step1/figs/cs10.png)
+- [cs40](step1/figs/cs40.png)
+- [nowdif](step1/figs/nowdif.png)
 - [res05](step1/figs/res05.png)
 - [res20](step1/figs/res20.png)
+- [weno5](step1/figs/weno5.png)
+- [weno5_nu0](step1/figs/weno5_nu0.png)
 
 ## Step 1b: undertow-like profiles, 2DV, flat bottom
 
@@ -48,3 +66,20 @@ No finished case yet.
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
 
 No finished case yet.
+
+## Method notes
+
+- Run length: 70 delta/U0 (step 1), 160 delta/U0 for Re <= 20, 500 h/Us (step 1b),
+  100 delta/U0 (step 2b).
+- Fit window: t >= 1.5 / sigma_max (LSA of the initial profile) and
+  max|w| <= 0.01 U0. If the LSA predicts no growth: t >= 0.1 t_end.
+- The base flow is not forced and thickens by viscosity. At Re <= 10 this
+  happens on the same time scale as the mode evolution, so ln A_m(t) is not a
+  straight line. The single-slope fit and the window-averaged LSA are then not
+  strictly comparable.
+- When both rates are close to zero (e.g. conf40), the relative error `err`
+  is ill-conditioned: compare the absolute values.
+- `weno5_nu0`: nu = 0, so its LSA is inviscid.
+- Steps 1b and 2b use delta/dz = 5 (step 1 base: 10).
+- All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
+  c_s = 20 m/s, rigid-lid LSA.
