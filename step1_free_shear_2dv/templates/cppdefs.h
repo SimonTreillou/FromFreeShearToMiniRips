@@ -8,7 +8,8 @@
 #${mpi}  MPI
 #define NBQ              /* non-hydrostatic: KH billows have aspect ratio O(1) */
 #define SOLVE3D
-#define EW_PERIODIC
+#${ew_periodic}  EW_PERIODIC
+#${wet_dry}  WET_DRY
 #${ns_periodic}  NS_PERIODIC
                          /* Momentum advection (see run_cases.py: adv) */
 #define UV_ADV
@@ -38,4 +39,8 @@
 #${pgf_flat}  PGF_FLAT_BOTTOM
 
 #include "cppdefs_dev.h"
+                         /* Sloping bed (step 2a): NBQ w = u dz_b/dx at the bed
+                            instead of w = 0 (free slip, consistent with zero
+                            drag). After cppdefs_dev.h, which undefines it. */
+#${nbq_freeslip}  NBQ_FREESLIP
 #include "set_global_definitions.h"

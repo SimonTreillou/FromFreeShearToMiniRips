@@ -33,45 +33,68 @@ RUNS = os.path.join(HERE, "runs")
 OUT = os.path.join(HERE, "..", "results", "step2b")
 
 
-def analyse(name):
-    rd = os.path.join(RUNS, name)
+def read_reduced(his, N, MMm, LLm):
+    """Read his.nc one record at a time (a fine 3D run does not fit in memory)
+    and keep only the reduced fields the analysis needs."""
+    with Dataset(his) as nc:
+        t = np.array(nc["time"][:])
+        nt = len(t)
+        sel = np.linspace(0, nt - 1, 4).astype(int)         # times of the surface figure
+        j0, km = MMm // 2, N // 2
+        r = dict(t=t, sel=sel, E2D=np.zeros(nt), E3D=np.zeros(nt),
+                 wy=np.zeros((nt, N + 1, LLm)),               # <w>_y
+                 wymax=np.zeros(nt),                          # max |<w>_y|
+                 spec=np.zeros((nt, MMm // 2 + 1)),           # spanwise spectrum of 3D energy
+                 wmid=np.zeros((nt, MMm, LLm)),               # w - <w>_y at mid-depth
+                 dye=np.zeros((nt, N, LLm)),                  # dye in the x-z plane y = Ly/2
+                 usurf={}, max_w_surf=0.0, max_w=0.0)
+        for i in range(nt):
+            u = np.array(nc["u"][i, :, 1:-1, :-1])          # (N, MMm, LLm)
+            v = np.array(nc["v"][i, :, :-1, 1:-1])          # (N, MMm, LLm)
+            w = np.array(nc["w"][i, :, 1:-1, 1:-1])         # (N+1, MMm, LLm)
+            uy, vy, wy = u.mean(1, keepdims=True), v.mean(1, keepdims=True), w.mean(1, keepdims=True)
+            uxy = uy.mean(2, keepdims=True)
+            r["E2D"][i] = 0.5 * (((uy - uxy) ** 2).mean() + (wy ** 2).mean())
+            r["E3D"][i] = 0.5 * (((u - uy) ** 2).mean() + ((v - vy) ** 2).mean()
+                                 + ((w - wy) ** 2).mean())
+            r["wy"][i] = wy[:, 0, :]
+            r["wymax"][i] = np.abs(wy).max()
+            for q, qy in [(u, uy), (v, vy), (w, wy)]:
+                r["spec"][i] += (np.abs(np.fft.rfft(q - qy, axis=1)) ** 2).mean((0, 2))
+            r["wmid"][i] = w[km] - wy[km]
+            r["dye"][i] = np.array(nc["temp"][i, :, 1 + j0, 1:-1])
+            if i in sel:
+                r["usurf"][i] = u[-1] - uy[-1]
+            r["max_w_surf"] = max(r["max_w_surf"], float(np.abs(w[-1]).max()))
+            r["max_w"] = max(r["max_w"], float(np.abs(w).max()))
+    return r
+
+
+def analyse(name, runs=RUNS, out=OUT):
+    rd = os.path.join(runs, name)
     meta = json.load(open(os.path.join(rd, "case.json")))
     c, d = meta["case"], meta["derived"]
-    with Dataset(os.path.join(rd, "his.nc")) as nc:
-        t = np.array(nc["time"][:])
-        u = np.array(nc["u"][:, :, 1:-1, :-1])        # (t, N, MMm, LLm)
-        v = np.array(nc["v"][:, :, :-1, 1:-1])        # (t, N, MMm, LLm)
-        w = np.array(nc["w"][:, :, 1:-1, 1:-1])       # (t, N+1, MMm, LLm)
-        dye = np.array(nc["temp"][:, :, 1:-1, 1:-1])
+    R = read_reduced(os.path.join(rd, "his.nc"), d["N"], d["MMm"], d["LLm"])
+    t, E2D, E3D = R["t"], R["E2D"], R["E3D"]
     U0, dl = c["U0"], c["delta"]
     tn = t * U0 / dl
-
-    uy, vy, wy = u.mean(2, keepdims=True), v.mean(2, keepdims=True), w.mean(2, keepdims=True)
-    uxy = uy.mean(3, keepdims=True)
-    E2D = 0.5 * (((uy - uxy) ** 2).mean((1, 2, 3)) + (wy ** 2).mean((1, 2, 3)))
-    E3D = 0.5 * (((u - uy) ** 2).mean((1, 2, 3)) + ((v - vy) ** 2).mean((1, 2, 3))
-                 + ((w - wy) ** 2).mean((1, 2, 3)))
     rate2 = 0.5 * np.gradient(np.log(E2D), t)
     rate3 = 0.5 * np.gradient(np.log(E3D), t)
 
     # primary 2D mode: modal amplitudes of <w>_y vs LSA
     zw = np.linspace(-c["h"], 0.0, d["N"] + 1)
-    A, k = modal_amplitudes(wy[:, :, 0, :], zw, d["Lx"])
+    A, k = modal_amplitudes(R["wy"], zw, d["Lx"])
     _, prof, _, _, _ = case_profile(c)
     visc = croco_viscosity(d["nu"], c["nbq_wdif"])
     lsa = ShearLSA(c["h"], 120, prof)
     ms = [m for m in range(1, len(k)) if k[m] * dl <= 1.1]
     sig_lsa = np.array([lsa.most_unstable(k[m], **visc)[0] for m in ms])
-    wmax = np.abs(wy).max(axis=(1, 2, 3))
-    mask = (t >= 1.5 / sig_lsa.max()) & (wmax <= 0.01 * U0)
+    mask = (t >= 1.5 / sig_lsa.max()) & (R["wymax"] <= 0.01 * U0)
     sig_sim = fit_growth(t, A, mask)[ms]
 
     # spanwise spectrum of the 3D energy when E3D peaks
     ip = int(np.argmax(E3D))
-    spec = np.zeros(d["MMm"] // 2 + 1)
-    for q, qy in [(u, uy), (v, vy), (w, wy)]:
-        spec += (np.abs(np.fft.rfft(q[ip] - qy[ip], axis=1)) ** 2).mean((0, 2))
-    ly = np.arange(len(spec))
+    spec = R["spec"][ip]
     jmax = 1 + int(np.argmax(spec[1:]))
     lam_y = d["Ly"] / jmax
 
@@ -86,9 +109,9 @@ def analyse(name):
                lambda_y_dominant=float(lam_y), lambda_y_over_delta=float(lam_y / dl),
                lambda_y_over_h=float(lam_y / c["h"]),
                # check for the surface mode (README numerical notes)
-               max_w_surf=float(np.abs(w[:, -1]).max()), max_w=float(np.abs(w).max()))
-    os.makedirs(os.path.join(OUT, "figs"), exist_ok=True)
-    json.dump(res, open(os.path.join(OUT, f"{name}.json"), "w"), indent=1)
+               max_w_surf=R["max_w_surf"], max_w=R["max_w"])
+    os.makedirs(os.path.join(out, "figs"), exist_ok=True)
+    json.dump(res, open(os.path.join(out, f"{name}.json"), "w"), indent=1)
 
     # ---- figures
     x = (np.arange(d["LLm"]) + 0.5) * d["dx"] / dl
@@ -110,43 +133,48 @@ def analyse(name):
     a.plot(res["kdelta"], sig_sim * dl / U0, "o", color="C3", label="CROCO, <w>_y")
     a.set_xlabel(r"$k\delta$"); a.set_ylabel(r"$\sigma\delta/U_0$"); a.legend(fontsize=8)
     a.set_title("primary (2D) mode")
-    j0 = d["MMm"] // 2
     for a, i, ttl in [(ax[1, 0], int(np.argmax(E2D)), "E2D max"), (ax[1, 1], ip, "E3D max")]:
-        pc = a.pcolormesh(x, zr, dye[i][:, j0, :], cmap="RdBu_r", vmin=0, vmax=1, shading="auto")
+        pc = a.pcolormesh(x, zr, R["dye"][i], cmap="RdBu_r", vmin=0, vmax=1, shading="auto")
         a.set_aspect("equal"); a.set_xlabel(r"$x/\delta$"); a.set_ylabel(r"$z/\delta$")
         a.set_title(f"dye, x-z at y=Ly/2, {ttl} ($tU_0/\\delta$={tn[i]:.0f})")
     a = ax[1, 2]
-    km = d["N"] // 2
-    wp = (w[ip, km] - wy[ip, km])
+    wp = R["wmid"][ip]
     lim = np.abs(wp).max()
     pc = a.pcolormesh(x, y, wp, cmap="RdBu_r", vmin=-lim, vmax=lim, shading="auto")
     a.set_aspect("equal"); a.set_xlabel(r"$x/\delta$ (cross-shore)"); a.set_ylabel(r"$y/\delta$ (alongshore)")
     a.set_title(f"w - <w>_y at mid-depth, E3D max; $\\lambda_y$={lam_y/dl:.1f}$\\delta$")
     fig.colorbar(pc, ax=a, shrink=0.7)
-    fig.tight_layout(); fig.savefig(os.path.join(OUT, "figs", f"{name}.png"), dpi=110)
+    fig.tight_layout(); fig.savefig(os.path.join(out, "figs", f"{name}.png"), dpi=110)
     plt.close(fig)
 
     # surface signature over time: u - <u>_y at the top level
-    sel = np.linspace(0, len(t) - 1, 4).astype(int)
+    sel = R["sel"]
     fig, ax = plt.subplots(1, 4, figsize=(16, 3.6))
     for a, i in zip(ax, sel):
-        us = u[i, -1] - uy[i, -1]
+        us = R["usurf"][i]
         lim = max(np.abs(us).max(), 1e-12)
         a.pcolormesh(x, y, us, cmap="RdBu_r", vmin=-lim, vmax=lim, shading="auto")
         a.set_aspect("equal"); a.set_title(f"surface u-<u>_y, $tU_0/\\delta$={tn[i]:.0f}\nmax {lim:.1e} m/s",
                                             fontsize=9)
         a.set_xlabel(r"$x/\delta$")
     ax[0].set_ylabel(r"$y/\delta$")
-    fig.tight_layout(); fig.savefig(os.path.join(OUT, "figs", f"{name}_surface.png"), dpi=110)
+    fig.tight_layout(); fig.savefig(os.path.join(out, "figs", f"{name}_surface.png"), dpi=110)
     plt.close(fig)
     print(json.dumps({k_: v_ for k_, v_ in res.items() if not isinstance(v_, list)}, indent=1))
     return res
 
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or sorted(os.path.basename(p) for p in glob.glob(os.path.join(RUNS, "*")))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("names", nargs="*")
+    ap.add_argument("--runs", default=RUNS)
+    ap.add_argument("--out", default=OUT)
+    a = ap.parse_args()
+    names = a.names or sorted(os.path.basename(p) for p in glob.glob(os.path.join(a.runs, "*")))
     for n in names:
-        if "MAIN: DONE" in open(os.path.join(RUNS, n, "croco.log")).read():
-            analyse(n)
+        log = os.path.join(a.runs, n, "croco.log")
+        if os.path.exists(log) and "MAIN: DONE" in open(log).read():
+            analyse(n, a.runs, a.out)
         else:
             print(f"{n}: not finished")

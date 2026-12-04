@@ -26,6 +26,10 @@
   visc2_nbq = ${visc2_nbq}
 /
 
+&croco_wetdry
+  D_wetdry = ${D_wetdry}
+/
+
 &croco_s_coord
   theta_s = 0.
   theta_b = 0.

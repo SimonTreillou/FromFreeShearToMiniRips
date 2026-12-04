@@ -30,6 +30,9 @@ def make_cases():
         cases[name] = c
 
     add("s2b_Re500")
+    # Sherlock (see README): finer, wider in y, longer. 64 MPI ranks.
+    add("s2b_hr", dz_per_delta=10, n_lambda_y=2, t_end_nd=200.0,
+        np_xi=8, np_eta=8)
     return cases
 
 

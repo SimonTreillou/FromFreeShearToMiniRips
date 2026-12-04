@@ -3,6 +3,8 @@
   python3 run_cases.py list
   python3 run_cases.py setup base Re0100 ...     (or 'all')
   python3 run_cases.py run   base Re0100 ...     (or 'all'; --cores 4)
+  python3 run_cases.py sherlock <case> [--time 12:00:00 --partition serc]
+                                   (writes runs/<case>/jobsub; then sbatch it)
 
 Each case lives in runs/<name>/ (not versioned): filled templates, grd.nc,
 ini.nc, the croco executable, his.nc, croco.log and case.json (parameters,
@@ -64,7 +66,12 @@ def renml(name):
 def template_values(c, d):
     vals = dict(name=c["name"], mpi="define" if ncores(c["name"]) > 1 else "undef",
                 ns_periodic="define" if d["MMm"] > 1 else "undef", nbq_wdif="define" if c["nbq_wdif"] else "undef",
-                pgf_flat="define", LLm=d["LLm"], MMm=d["MMm"], N=d["N"],
+                ew_periodic="undef" if c.get("closed_x") else "define",     # step 2a: walls in x
+                wet_dry="define" if c.get("wet_dry") else "undef",
+                D_wetdry=f"{c.get('D_wetdry', 0.001):g}",
+                pgf_flat="undef" if c.get("slope") else "define",
+                nbq_freeslip="define" if c.get("slope") else "undef",
+                LLm=d["LLm"], MMm=d["MMm"], N=d["N"],
                 np_xi=c["np_xi"], np_eta=c.get("np_eta", 1), dt=f"{d['dt']:.6e}",
                 ndtfast=c["ndtfast"], ninfo=max(1, d["nwrt"]),
                 end_date=time.strftime("%Y-%m-%d %H:%M:%S",
@@ -73,6 +80,20 @@ def template_values(c, d):
                 nu=f"{d['nu']:.6e}", out_v=".true." if d["MMm"] > 1 else ".false.")
     vals.update(ADV[c["adv"]])
     return vals
+
+
+def make_inputs(c, d, rd):
+    """grd.nc and ini.nc for a flat bottom, periodic in x (steps 1, 1b, 2b).
+    Step 2a replaces this function (sloping bottom, walls)."""
+    LLm, MMm, N = d["LLm"], d["MMm"], d["N"]
+    h = np.full((MMm + 2, LLm + 2), c["h"])
+    write_grid(os.path.join(rd, "grd.nc"), LLm, MMm, d["dx"], d["dy"], h)
+    U_of_z, _, envelope, dye, (Uscale, Lscale) = case_profile(c)
+    kseed = c["kseed_delta"] / (c["delta"] if c.get("profile", "tanh") == "tanh" else c["h"])
+    return write_initial(os.path.join(rd, "ini.nc"), LLm, MMm, N, d["dx"], d["dy"], h,
+                         U_of_z, envelope, amp_w=c["amp_w_nd"] * c["U0"],
+                         kmax=kseed, lmax=c.get("lseed_delta", 0.0) / c["delta"],
+                         seed=c["seed"], dye_of_z=dye)
 
 
 def setup(name):
@@ -86,16 +107,7 @@ def setup(name):
     fill("param.h", os.path.join(rd, "param.h"), vals)
     fill("croco.nml", os.path.join(rd, "croco.nml"), vals)
 
-    # --- inputs
-    LLm, MMm, N = d["LLm"], d["MMm"], d["N"]
-    h = np.full((MMm + 2, LLm + 2), c["h"])
-    write_grid(os.path.join(rd, "grd.nc"), LLm, MMm, d["dx"], d["dy"], h)
-    U_of_z, _, envelope, dye, (Uscale, Lscale) = case_profile(c)
-    kseed = c["kseed_delta"] / (c["delta"] if c.get("profile", "tanh") == "tanh" else c["h"])
-    info = write_initial(os.path.join(rd, "ini.nc"), LLm, MMm, N, d["dx"], d["dy"], h,
-                         U_of_z, envelope, amp_w=c["amp_w_nd"] * c["U0"],
-                         kmax=kseed, lmax=c.get("lseed_delta", 0.0) / c["delta"],
-                         seed=c["seed"], dye_of_z=dye)
+    info = make_inputs(c, d, rd)
 
     # --- compile (jobcomp builds in ./Compile)
     log = open(os.path.join(rd, "build.log"), "w")
@@ -111,9 +123,21 @@ def setup(name):
     # keep the run directory light: remove build tree and croco helper files
     subprocess.run("rm -rf Compile namelist_* kRGB61.txt* ncjoin partit",
                    shell=True, cwd=rd)
-    print(f"{name}: LLm={LLm} N={N} dt={d['dt']:.2e} steps={d['nsteps']} "
+    print(f"{name}: LLm={d['LLm']} N={d['N']} dt={d['dt']:.2e} steps={d['nsteps']} "
           f"Re={d['Re_eff']:.0f} build={'ok' if ok else 'FAILED'}", flush=True)
     return ok
+
+
+def sherlock(name, walltime, partition):
+    """Write a SLURM script for Sherlock in runs/<name>/ (templates/jobsub)."""
+    rd = os.path.join(RUNS, name)
+    if not os.path.exists(os.path.join(rd, "croco")):
+        print(f"{name}: no croco executable yet, run setup first")
+    step = os.path.basename(os.path.dirname(os.path.abspath(RUNS)))
+    fill("jobsub", os.path.join(rd, "jobsub"),
+         dict(name=name, ntasks=ncores(name), walltime=walltime,
+              partition=partition, step=step))
+    print(f"{name}: wrote {os.path.join(rd, 'jobsub')} ({ncores(name)} tasks, {walltime})")
 
 
 def ncores(name):
@@ -159,9 +183,11 @@ def run_all(names, cores):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["list", "setup", "renml", "run"])
+    ap.add_argument("action", choices=["list", "setup", "renml", "run", "sherlock"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--cores", type=int, default=4)
+    ap.add_argument("--time", default="12:00:00", help="Sherlock wall time")
+    ap.add_argument("--partition", default="serc", help="Sherlock partition")
     a = ap.parse_args()
     names = list(CASES) if (not a.names or a.names == ["all"]) else a.names
     if a.action == "list":
@@ -176,6 +202,9 @@ def main():
     elif a.action == "renml":
         for n in names:
             renml(n)
+    elif a.action == "sherlock":
+        for n in names:
+            sherlock(n, a.time, a.partition)
     else:
         run_all(names, a.cores)
 

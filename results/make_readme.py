@@ -71,9 +71,42 @@ NOTES = """## Method notes
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s
   at the surface.
+- Step 2a, flagged for review (draft diagnostic, not yet defined):
+  - Window W = 2 lambda_KH: the resolved wavenumbers are spaced by about
+    0.22 / delta, so only two or three of them fall in 0.1 <= k delta <= 1.1.
+  - The base flow is not forced and the basin is closed. The dye interface
+    (dye = 0.5) near the offshore wall rises from z = -0.10 m to -0.036 m by
+    35 delta/U0 and to -0.028 m by 69 delta/U0, at x = 1 and 2 m. This is the
+    same in s2a_tanh and in the flat-bottom control s2a_flat_tanh. By
+    69 delta/U0 the raised interface reaches x = 3 m (both cases) and x = 4 m
+    (z = -0.011 m, both cases).
+  - s2a_tanh: the fixed-depth layer (z0 = -0.1 m) meets the bed at x = 7.5 m.
+    At 35 and 69 delta/U0 there is no dye = 0.5 crossing at x = 6 and 7 m.
+    No fit window (n_fit = 0) at x = 2.5, 3.0, 3.5 and 7.0 m.
+  - s2a_flat_tanh: sigma_sim ranges from -0.046 (x = 2.5 m) to 0.138, and
+    sigma_lsa_mean from 0.082 to 0.133, over a flat bottom.
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.
 """
+
+
+def step2a():
+    """One table per case (one row per station along the slope)."""
+    p = os.path.join(HERE, "step2a", "summary.csv")
+    s = ("## Step 2a: shear layer on the 1/15 planar slope, 2DV (DRAFT diagnostic)\n\n"
+         "Local growth rates at stations along x (windowed FFT of w, width 2 lambda_KH), "
+         "compared with the LSA of the local column profile at the local depth D. "
+         "The diagnostic is a draft, to be defined: see `step2a_slope_2dv/analyse.py` "
+         "and the method notes. Non-dimensional with the global delta and U0; fit_t0 and fit_t1 in s.\n\n")
+    if not os.path.exists(p):
+        return s + "No finished case yet.\n"
+    rows = list(csv.DictReader(open(p)))
+    cols = ["x", "D", "delta_over_D", "kdelta", "sigma_sim_nd", "sigma_lsa_t0_nd",
+            "sigma_lsa_mean_nd", "sigma_lsa_t0_max_nd", "fit_t0", "fit_t1", "n_fit"]
+    for n in dict.fromkeys(r["name"] for r in rows):
+        rr = [r for r in rows if r["name"] == n]
+        s += f"### {n}\n\n{table(rr, cols, f)}\n\nFigure: [{n}](step2a/figs/{n}.png)\n\n"
+    return s
 
 
 def main():
@@ -96,6 +129,7 @@ def main():
                           "Non-dimensional with the surface velocity Us and depth h: "
                           "sigma h / Us, k h (columns named *kdelta*/*_nd* as in step 1). "
                           "Re_h = Us h / nu. Negative rates: least damped mode."))
+    parts.append(step2a())
     p2 = sorted(glob.glob(os.path.join(HERE, "step2b", "*.json")))
     s = "## Step 2b: 3D tanh shear layer (preliminary, coarse)\n\n"
     if not p2:

@@ -78,6 +78,51 @@ Figures:
 - [bl20_Re1e4](step1b/figs/bl20_Re1e4.png)
 - [par_Re1e4](step1b/figs/par_Re1e4.png)
 
+## Step 2a: shear layer on the 1/15 planar slope, 2DV (DRAFT diagnostic)
+
+Local growth rates at stations along x (windowed FFT of w, width 2 lambda_KH), compared with the LSA of the local column profile at the local depth D. The diagnostic is a draft, to be defined: see `step2a_slope_2dv/analyse.py` and the method notes. Non-dimensional with the global delta and U0; fit_t0 and fit_t1 in s.
+
+### s2a_tanh
+
+| x | D | delta_over_D | kdelta | sigma_sim_nd | sigma_lsa_t0_nd | sigma_lsa_mean_nd | sigma_lsa_t0_max_nd | fit_t0 | fit_t1 | n_fit |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2.5 | 0.4 | 0.1 | 0.4459 | nan | 0.1556 | nan | 0.1556 | nan | nan | 0 |
+| 3 | 0.3999 | 0.1 | 0.4459 | nan | 0.1542 | nan | 0.1542 | nan | nan | 0 |
+| 3.5 | 0.3668 | 0.109 | 0.4428 | nan | 0.1545 | nan | 0.1545 | nan | nan | 0 |
+| 4 | 0.3333 | 0.12 | 0.6689 | 0.02477 | 0.1279 | 0.09811 | 0.1537 | 4 | 5 | 3 |
+| 4.5 | 0.3002 | 0.1332 | 0.2214 | 0.02354 | 0.1047 | 0.1035 | 0.1518 | 4 | 10 | 13 |
+| 5 | 0.2666 | 0.15 | 0.223 | 0.0424 | 0.1022 | 0.09838 | 0.1484 | 4.5 | 8.501 | 9 |
+| 5.5 | 0.2331 | 0.1716 | 0.6642 | 0.152 | 0.1196 | 0.02759 | 0.1404 | 4.5 | 7.001 | 6 |
+| 6 | 0.2 | 0.2 | 0.4459 | 0.1399 | 0.1229 | 0.01741 | 0.1229 | 5 | 7.001 | 5 |
+| 6.5 | 0.1664 | 0.2403 | 0.8856 | -0.01995 | -0.01149 | -0.02494 | 0.08121 | 10.5 | 27.5 | 33 |
+| 7 | 0.1334 | 0.2998 | 0.223 | nan | 0.008396 | nan | 0.008396 | nan | nan | 0 |
+| 7.5 | 0.09983 | 0.4007 | 0.8856 | 0.0006503 | -0.04002 | -0.01519 | -0.01811 | 3 | 27.5 | 50 |
+| 8 | 0.06679 | 0.5989 | 0.8919 | 0.009707 | -0.0408 | -0.01586 | -0.01682 | 3 | 27.5 | 48 |
+| 8.5 | 0.03321 | 1.204 | 0.4459 | 0.005795 | -0.02941 | -0.02768 | -0.02883 | 4 | 27.5 | 29 |
+
+Figure: [s2a_tanh](step2a/figs/s2a_tanh.png)
+
+### s2a_flat_tanh
+
+| x | D | delta_over_D | kdelta | sigma_sim_nd | sigma_lsa_t0_nd | sigma_lsa_mean_nd | sigma_lsa_t0_max_nd | fit_t0 | fit_t1 | n_fit |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2.5 | 0.4 | 0.1 | 0.4459 | -0.04635 | 0.1556 | 0.08965 | 0.1556 | 4 | 27.5 | 30 |
+| 3 | 0.4 | 0.1 | 0.4459 | 0.1319 | 0.156 | 0.1327 | 0.156 | 4 | 13 | 19 |
+| 3.5 | 0.4 | 0.1 | 0.6642 | 0.138 | 0.1317 | 0.09442 | 0.1559 | 4 | 15 | 23 |
+| 4 | 0.4 | 0.1 | 0.6689 | 0.08734 | 0.1305 | 0.09486 | 0.156 | 4 | 16 | 25 |
+| 4.5 | 0.4 | 0.1 | 0.6642 | 0.08875 | 0.1317 | 0.08978 | 0.1559 | 4 | 20.5 | 34 |
+| 5 | 0.4 | 0.1 | 0.6689 | 0.08906 | 0.1305 | 0.08222 | 0.156 | 4 | 24 | 41 |
+| 5.5 | 0.4 | 0.1 | 0.6642 | 0.09407 | 0.1317 | 0.08304 | 0.1559 | 4 | 25 | 43 |
+| 6 | 0.4 | 0.1 | 0.6689 | 0.05133 | 0.1305 | 0.08332 | 0.156 | 4 | 23.5 | 40 |
+| 6.5 | 0.4 | 0.1 | 0.6642 | 0.1147 | 0.1317 | 0.08967 | 0.1559 | 4 | 20.5 | 34 |
+| 7 | 0.4 | 0.1 | 0.6689 | 0.108 | 0.1305 | 0.08896 | 0.156 | 4 | 20 | 33 |
+| 7.5 | 0.4 | 0.1 | 0.6642 | 0.1192 | 0.1317 | 0.09066 | 0.1559 | 4 | 20 | 33 |
+| 8 | 0.4 | 0.1 | 0.6689 | 0.1051 | 0.1305 | 0.08811 | 0.156 | 4 | 20.5 | 34 |
+| 8.5 | 0.4 | 0.1 | 0.6689 | 0.1052 | 0.1302 | 0.08545 | 0.1556 | 4 | 22.5 | 38 |
+
+Figure: [s2a_flat_tanh](step2a/figs/s2a_flat_tanh.png)
+
+
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
 
 | name | Re | dz_per_delta | Lx | Ly | h | delta | U0 | t_E2D_max_nd | t_E3D_max_nd | E3D_over_E2D_at_E3D_max | max_rate_3D_nd | lambda_y_dominant | lambda_y_over_delta | lambda_y_over_h | max_w_surf | max_w |
@@ -121,5 +166,19 @@ Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s
   at the surface.
+- Step 2a, flagged for review (draft diagnostic, not yet defined):
+  - Window W = 2 lambda_KH: the resolved wavenumbers are spaced by about
+    0.22 / delta, so only two or three of them fall in 0.1 <= k delta <= 1.1.
+  - The base flow is not forced and the basin is closed. The dye interface
+    (dye = 0.5) near the offshore wall rises from z = -0.10 m to -0.036 m by
+    35 delta/U0 and to -0.028 m by 69 delta/U0, at x = 1 and 2 m. This is the
+    same in s2a_tanh and in the flat-bottom control s2a_flat_tanh. By
+    69 delta/U0 the raised interface reaches x = 3 m (both cases) and x = 4 m
+    (z = -0.011 m, both cases).
+  - s2a_tanh: the fixed-depth layer (z0 = -0.1 m) meets the bed at x = 7.5 m.
+    At 35 and 69 delta/U0 there is no dye = 0.5 crossing at x = 6 and 7 m.
+    No fit window (n_fit = 0) at x = 2.5, 3.0, 3.5 and 7.0 m.
+  - s2a_flat_tanh: sigma_sim ranges from -0.046 (x = 2.5 m) to 0.138, and
+    sigma_lsa_mean from 0.082 to 0.133, over a flat bottom.
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.

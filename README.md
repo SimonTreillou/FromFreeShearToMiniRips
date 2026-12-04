@@ -7,8 +7,8 @@ beach with possible mini-rips.
 |------|---------------|--------|
 | 1  | 2DV, flat bottom, no waves, tanh shear layer, initial-value problem. Validation against linear stability analysis (LSA); sensitivity to Re (5 to 2000), shear, confinement, numerics | done: 23 cases (see results/README.md) |
 | 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | done: 5 cases, ndtfast = 5 (see numerical notes) |
-| 2a | as 1, planar sloping bottom, initial-value problem | waits for the basin geometry |
-| 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run done (delta/dz = 5, ndtfast = 5); 3D phase not finished at t_end |
+| 2a | as 1 over the WaveBasin_CROCO bathymetry (0.4 m flat to x = 3 m, 1/15 beach, shoreline at 9 m, wet/dry, walls at both ends). Two initial profiles: tanh with fixed delta in the upper column, undertow-like scaled with the local depth | set up; coarse runs (delta/dz = 5) here, delta/dz = 10 cases for Sherlock; local-growth diagnostic is a draft |
+| 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run done (delta/dz = 5, ndtfast = 5); 3D phase not finished at t_end. `s2b_hr` (delta/dz = 10, 2 x 2 wavelengths, 200 delta/U0) ready for Sherlock |
 | 3  | 3D + sloping bottom, no waves; onshore surface stress drives a pseudo-undertow (setup plus return flow) | waits for the basin geometry |
 | 4a | as 3, undertow-shaped wave-averaged forcing **without** vortex force | not started |
 | 4b | as 4a **with** vortex force (Stokes drift x vorticity, Craik-Leibovich) | not started |
@@ -49,8 +49,12 @@ step1_free_shear_2dv/
   cases.py         base case and sweeps (one parameter changed per case)
   run_cases.py     setup / compile / run (runs/<case>/, not versioned)
   analyse.py       sigma(k) from CROCO vs LSA, figures, summary table
-step1b_undertow_2dv/   cases.py + run_cases.py (uses step-1 templates and runner)
-step2b_free_shear_3d/  cases.py + run_cases.py (3D, periodic in x and y)
+  templates/jobsub SLURM script for Sherlock (run_cases.py sherlock <case>)
+step1b_undertow_2dv/   cases.py + run_cases.py (uses step-1 templates and runner),
+                       dt_tests.py (time-step tests of the surface mode)
+step2a_slope_2dv/      cases.py, run_cases.py (sloping-bottom inputs), analyse.py
+                       (draft local growth diagnostic)
+step2b_free_shear_3d/  cases.py + run_cases.py (3D, periodic in x and y), analyse.py
 results/<step>/    per-case JSON, summary.csv, figures (versioned, small)
 ```
 
@@ -58,8 +62,12 @@ results/<step>/    per-case JSON, summary.csv, figures (versioned, small)
 
 CROCO from [SimonTreillou/my_croco](https://github.com/SimonTreillou/my_croco)
 (`dev` branch). The commit used is stored in each `runs/<case>/case.json`. No
-CROCO source is modified: step 1 uses a non-analytical configuration
+CROCO source is modified: all steps use a non-analytical configuration
 (`testcase_name = ''`), with grid and initial state written by `common/crocoio.py`.
+The step-2a bathymetry follows
+[SimonTreillou/WaveBasin_CROCO](https://github.com/SimonTreillou/WaveBasin_CROCO)
+(`base/ana_grid.F`: h = h0 - slope max(x - xtoe, 0)); the wave maker is
+replaced by a closed wall.
 
 ## Running step 1
 
@@ -84,9 +92,54 @@ cd ../step2b_free_shear_3d && python3 run_cases.py setup all && python3 run_case
 python3 analyse.py                   # results/step2b/
 ```
 
-Cost on 4 cores: about 2e-6 to 5e-6 core-seconds per cell and time step.
+Step 2a uses its own runner (sloping-bottom inputs) and analysis:
 
-## Numerical notes (step 1)
+```bash
+cd step2a_slope_2dv && python3 run_cases.py setup s2a_tanh && python3 run_cases.py run s2a_tanh
+python3 analyse.py s2a_tanh          # results/step2a/
+```
+
+Cost: about 1e-6 core-seconds per cell and time step with ndtfast = 5
+(measured on the 4-core s2b_Re500 run).
+
+## Running on Sherlock
+
+The cases ending in `_hr` (s2b_hr, s2a_tanh_hr, s2a_ut_hr) are meant for
+Sherlock. On a login node, with the modules of
+`step1_free_shear_2dv/templates/jobsub` loaded (gcc, openmpi, netcdf, hdf5,
+netcdf-c, netcdf-fortran) and Python with numpy, scipy, matplotlib, netCDF4:
+
+```bash
+export CROCO_SRC=$HOME/my_croco/OCEAN
+cd step2b_free_shear_3d
+python3 run_cases.py setup s2b_hr                       # inputs + compile (login node)
+python3 run_cases.py sherlock s2b_hr --time 12:00:00    # writes runs/s2b_hr/jobsub
+cd runs/s2b_hr && sbatch jobsub
+```
+
+```bash
+cd ../.. && python3 analyse.py s2b_hr   # after the run: results/step2b/
+```
+
+The job runs CROCO in `$SCRATCH/FromFreeShearToMiniRips/<step>/<case>`,
+links `his.nc` back into `runs/<case>/` and writes `croco.log` there, so the
+analysis scripts work unchanged (the 2b analysis reads `his.nc` one record at
+a time). The partition (`serc`), node constraint and modules are those of
+WaveBasin_CROCO's `base/jobsub`; change them with `--partition` or in the
+template.
+
+| case | cells | steps | MPI ranks | estimate | his.nc |
+|---|---|---|---|---|---|
+| s2b_hr | 280 x 280 x 100 | 105 680 | 64 (8 x 8) | about 250 core-h | about 10 GB |
+| s2a_tanh_hr | 2752 x 100 | 93 408 | 16 | about 7 core-h | small |
+| s2a_ut_hr | 2752 x 100 | 667 200 | 16 | about 80 core-h | small |
+
+The estimates use the cost measured here; Sherlock nodes may differ. On the
+same 1376 x 50 grid and 4 cores, s2a_tanh ran at about 60 time steps per
+second and s2a_ut at about 38; the `_hr` estimates are those rates scaled
+by 8 (twice the cells in x and z, twice the steps).
+
+## Numerical notes
 
 - Non-hydrostatic (`NBQ`) is required. KH billows have aspect ratio O(1), and
   hydrostatic KH growth rates increase without bound with k.
@@ -125,7 +178,20 @@ Cost on 4 cores: about 2e-6 to 5e-6 core-seconds per cell and time step.
   0.026 m/s at the surface. The first step-1b runs (ndtfast = 20) are kept in
   `results/step1b_ndtfast20/` for reference.
 - The LSA assumes a rigid lid, so it has no free-surface modes.
-  Fr = U0/sqrt(gh) is below 0.16 in all cases.
+  Fr = U0/sqrt(gh) is below 0.16 in all cases. CROCO has no rigid-lid option
+  (NBQ always solves the free surface), so the runs keep it; it is also the
+  configuration of steps 3 to 5 and gives a surface signature.
+- **Sloping bed (step 2a).** Without `NBQ_FREESLIP`, NBQ sets w = 0 at the bed
+  (`step3d_w.F`, `step3d_fast.F`). Over a slope with near-bed flow this
+  contradicts the free-slip bed: the first step-2a test grew a bottom-level
+  jet of 0.5 m/s at the beach toe within 0.5 s. `NBQ_FREESLIP` (w = u dz_b/dx
+  at the bed) is defined for sloping cases, after `cppdefs_dev.h`, which
+  undefines it. On a flat bed the two are identical.
+- **Step-2a initial state.** Base flow and seed come from one streamfunction
+  on the sigma grid (`write_initial_slope`): zero net flux in every column,
+  discrete flux divergence about 1e-17. With closed walls the base flow has
+  to turn at the offshore wall: it is tapered over 1 m there, which gives a
+  recirculation with w up to 0.011 m/s (0.1 U0) at t = 0.
 - The shear layer is not forced: it thickens by viscous diffusion. The
   analysis therefore also runs the LSA on the simulated mean profile over the
   fit window.

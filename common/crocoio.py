@@ -164,3 +164,95 @@ def _divergence(u, v, w, dx, dy, zw_r):
     dwdz = (w[1:, 1:-1, 1:-1] - w[:-1, 1:-1, 1:-1]) / dz
     # base flow is x-independent, so this measures the perturbation only
     return np.abs(dudx + dvdy + dwdz)
+
+
+def write_initial_slope(fname, LLm, N, dx, h, D_wetdry, U_of_z, envelope,
+                        amp_w, kmax, seed=0, dye_of_z=None, taper=None):
+    """2DV initial state over a variable bottom with walls at both ends
+    (step 2a). Base flow and perturbation come from one streamfunction psi
+    at (u point, w level), so the state is divergence-free in CROCO's flux
+    form on the sigma grid:
+      Hz_u u_k = psi_k - psi_{k-1}
+      Omega_k  = -(psi_k(i) - psi_k(i-1)) / dx   (flux across sigma surfaces)
+    with psi = 0 at the bed and at the surface (zero net flux per column).
+    The physical vertical velocity is w = Omega + u dz/dx|_s (steady state,
+    zeta = 0 where wet).
+
+    h         : depth at rho points (3, LLm+2), negative on the dry beach
+    U_of_z    : callable U(z, D) at u points, D = local water depth
+    envelope  : callable g(z, zb, D) for the perturbation, zero at bed and surface
+    taper     : callable a(D, x) multiplying base flow and perturbation (-> 0
+                at the walls and the shoreline); u = 0 at the walls and where
+                D <= 2 D_wetdry
+    dye_of_z  : callable dye(z, zb, D) at rho points
+    Dry cells: zeta = D_wetdry - h (water depth D_wetdry), no flow.
+    """
+    rng = np.random.default_rng(seed)
+    xr, yr, xu, _ = grid_coords(LLm, 1, dx, dx)
+    hr = h[1]                                            # (LLm+2,)
+    zeta = np.where(hr < D_wetdry, D_wetdry - hr, 0.0)
+    Dr = hr + zeta                                       # water depth >= D_wetdry
+    s_w = np.linspace(-1.0, 0.0, N + 1)
+    zw_r = zeta[None] + Dr[None] * s_w[:, None]          # (N+1, LLm+2), Vtransform 2, hc -> inf
+    zw_u = 0.5 * (zw_r[:, 1:] + zw_r[:, :-1])            # (N+1, LLm+1)
+    dz_u = np.diff(zw_u, axis=0)                         # Hz at u points (CROCO averaging)
+    zr_u = 0.5 * (zw_u[1:] + zw_u[:-1])
+    Du = dz_u.sum(0)
+    zb_u = zw_u[0]
+    wet = Du > 2 * D_wetdry
+    wet[0] = wet[-1] = False                             # walls
+    a = taper(Du, xu) if taper else np.ones_like(Du)
+    a = np.where(wet, a, 0.0)
+
+    # base flow, depth mean removed per column (zero net flux), streamfunction
+    ub = a[None] * U_of_z(zr_u, Du)
+    ub -= (ub * dz_u).sum(0) / Du
+    ub[:, ~wet] = 0.0
+    psi_b = np.concatenate([np.zeros((1, LLm + 1)), np.cumsum(ub * dz_u, axis=0)])
+    psi_b[-1] = 0.0                                      # exact zero flux (roundoff)
+
+    # perturbation streamfunction: random phases, k <= kmax, zero at walls/dry
+    n1 = periodic_noise(xu, yr[:1], LLm * dx, dx, kmax, 0.0, rng, False)[0]
+    psi_p = envelope(zw_u, zb_u, Du) * (a * n1)[None]
+    w_p = np.zeros((N + 1, LLm + 2))
+    w_p[:, 1:-1] = -np.diff(psi_p, axis=1) / dx
+    psi = psi_b + amp_w / np.abs(w_p).max() * psi_p
+
+    u = np.diff(psi, axis=0) / np.where(dz_u > 0, dz_u, 1.0)
+    u[:, ~wet] = 0.0
+    omega = np.zeros((N + 1, LLm + 2))
+    omega[:, 1:-1] = -np.diff(psi, axis=1) / dx
+    # physical w = Omega + u dz/dx along sigma, at rho points / w levels
+    ur = np.zeros((N, LLm + 2))
+    ur[:, 1:-1] = 0.5 * (u[:, 1:] + u[:, :-1])
+    urw = np.concatenate([ur[:1], 0.5 * (ur[1:] + ur[:-1]), ur[-1:]])
+    dzdx = np.zeros((N + 1, LLm + 2))
+    dzdx[:, 1:-1] = np.diff(zw_u, axis=1) / dx
+    w = omega + urw * dzdx
+
+    # flux-form divergence check on interior rho cells
+    flux = u * dz_u
+    div = (np.diff(flux, axis=1) / dx + np.diff(omega[:, 1:-1], axis=0))
+    zr_r = 0.5 * (zw_r[1:] + zw_r[:-1])
+    temp = dye_of_z(zr_r, zw_r[0][None], Dr[None]) if dye_of_z else np.full((N, LLm + 2), 20.0)
+    ubar = (u * dz_u).sum(0) / Du
+
+    rep = lambda f: np.repeat(f[..., None, :], 3, axis=-2)   # copy to the 3 eta rows
+    with Dataset(fname, "w") as nc:
+        for d, n in [("xi_rho", LLm + 2), ("xi_u", LLm + 1), ("eta_rho", 3),
+                     ("eta_v", 2), ("s_rho", N), ("s_w", N + 1), ("time", None)]:
+            nc.createDimension(d, n)
+        nc.createVariable("Vtransform", "f8")[...] = 2.0
+        nc.createVariable("time", "f8", ("time",))[0] = 0.0
+        nc["time"].units = "seconds since 2000-01-01 00:00:00"
+        nc.createVariable("zeta", "f8", ("time", "eta_rho", "xi_rho"))[0] = rep(zeta)
+        nc.createVariable("ubar", "f8", ("time", "eta_rho", "xi_u"))[0] = rep(ubar)
+        nc.createVariable("vbar", "f8", ("time", "eta_v", "xi_rho"))[0] = np.zeros((2, LLm + 2))
+        nc.createVariable("u", "f8", ("time", "s_rho", "eta_rho", "xi_u"))[0] = rep(u)
+        nc.createVariable("v", "f8", ("time", "s_rho", "eta_v", "xi_rho"))[0] = np.zeros((N, 2, LLm + 2))
+        nc.createVariable("temp", "f8", ("time", "s_rho", "eta_rho", "xi_rho"))[0] = rep(temp)
+        nc.createVariable("wz", "f8", ("time", "s_w", "eta_rho", "xi_rho"))[0] = rep(w)
+        nc.title = "FromFreeShearToMiniRips initial state (sloping bottom)"
+    return dict(max_w=float(np.abs(w).max()), max_u=float(np.abs(u).max()),
+                max_div_flux=float(np.abs(div).max()),
+                max_flux=float(np.abs(flux).max()), max_ubar=float(np.abs(ubar).max()))
