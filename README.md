@@ -7,7 +7,7 @@ beach with possible mini-rips.
 |------|---------------|--------|
 | 1  | 2DV, flat bottom, no waves, tanh shear layer, initial-value problem. Validation against linear stability analysis (LSA); sensitivity to Re (5 to 2000), shear, confinement, numerics | done: 23 cases (see results/README.md) |
 | 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | done: 5 cases, ndtfast = 5 (see numerical notes) |
-| 2a | as 1 over the WaveBasin_CROCO bathymetry (0.4 m flat to x = 3 m, 1/15 beach, shoreline at 9 m, wet/dry, walls at both ends). Two initial profiles: tanh with fixed delta in the upper column, undertow-like scaled with the local depth | set up; coarse runs (delta/dz = 5) here, delta/dz = 10 cases for Sherlock; local-growth diagnostic is a draft |
+| 2a | as 1 over the WaveBasin_CROCO bathymetry (0.4 m flat to x = 3 m, 1/15 beach, shoreline at 9 m, wet/dry, walls at both ends). Two initial profiles: tanh with fixed delta in the upper column, undertow-like scaled with the local depth | coarse runs (delta/dz = 5) done: s2a_tanh, s2a_ut, flat control s2a_flat_tanh; delta/dz = 10 cases ready for Sherlock; local-growth diagnostic is a draft |
 | 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run done (delta/dz = 5, ndtfast = 5); 3D phase not finished at t_end. `s2b_hr` (delta/dz = 10, 2 x 2 wavelengths, 200 delta/U0) ready for Sherlock |
 | 3  | 3D + sloping bottom, no waves; onshore surface stress drives a pseudo-undertow (setup plus return flow) | waits for the basin geometry |
 | 4a | as 3, undertow-shaped wave-averaged forcing **without** vortex force | not started |
@@ -132,12 +132,12 @@ template.
 |---|---|---|---|---|---|
 | s2b_hr | 280 x 280 x 100 | 105 680 | 64 (8 x 8) | about 250 core-h | about 10 GB |
 | s2a_tanh_hr | 2752 x 100 | 93 408 | 16 | about 7 core-h | small |
-| s2a_ut_hr | 2752 x 100 | 667 200 | 16 | about 80 core-h | small |
+| s2a_ut_hr | 2752 x 100 | 667 200 | 16 | about 55 core-h | small |
 
 The estimates use the cost measured here; Sherlock nodes may differ. On the
-same 1376 x 50 grid and 4 cores, s2a_tanh ran at about 60 time steps per
-second and s2a_ut at about 38; the `_hr` estimates are those rates scaled
-by 8 (twice the cells in x and z, twice the steps).
+1376 x 50 grid with 4 cores, s2a_tanh and s2a_ut ran at about 60 time steps
+per second; the `_hr` estimates scale this by 8 (twice the cells in x and z,
+twice the steps).
 
 ## Numerical notes
 

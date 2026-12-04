@@ -85,6 +85,15 @@ NOTES = """## Method notes
     No fit window (n_fit = 0) at x = 2.5, 3.0, 3.5 and 7.0 m.
   - s2a_flat_tanh: sigma_sim ranges from -0.046 (x = 2.5 m) to 0.138, and
     sigma_lsa_mean from 0.082 to 0.133, over a flat bottom.
+  - Stations x = 2.5, 3.0 and 3.5 m have the toe (slope break at x = 3 m) in
+    their window. There max |w_hp| at t = 0 is 1.6e-3 m/s (s2a_tanh) and
+    1.4e-3 m/s (s2a_ut), above the 0.01 U0 threshold of the fit window, so
+    their fit windows are empty or short.
+  - s2a_ut (500 delta/U0): max |w| goes from 6.0e-3 m/s at t = 0 to 4.7e-2 m/s
+    at 250 delta/U0; max |u| from 0.093 to about 0.117 m/s. The dye at
+    x < 4 m is overturned by 250 delta/U0 (figure). A dye front 2 to 4 cells
+    wide in the lower half of the column sits at x = 2.66 m (250 delta/U0)
+    and x = 1.16 m (495 delta/U0); u and w are smooth across it.
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.
 """

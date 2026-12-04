@@ -122,6 +122,26 @@ Figure: [s2a_tanh](step2a/figs/s2a_tanh.png)
 
 Figure: [s2a_flat_tanh](step2a/figs/s2a_flat_tanh.png)
 
+### s2a_ut
+
+| x | D | delta_over_D | kdelta | sigma_sim_nd | sigma_lsa_t0_nd | sigma_lsa_mean_nd | sigma_lsa_t0_max_nd | fit_t0 | fit_t1 | n_fit |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2.5 | 0.4 | 0.1 | 0.4459 | 0.03317 | 0.01213 | 0.01324 | 0.02271 | 28 | 40 | 3 |
+| 3 | 0.3999 | 0.1 | 0.4459 | 0.01152 | 0.01216 | 0.005075 | 0.02279 | 28 | 40 | 7 |
+| 3.5 | 0.3668 | 0.109 | 0.4428 | 0.01403 | 0.008676 | -0.009005 | 0.02321 | 26 | 42 | 9 |
+| 4 | 0.3333 | 0.12 | 0.6689 | 0.0134 | 0.02121 | -0.01169 | 0.02557 | 24 | 92.01 | 22 |
+| 4.5 | 0.3002 | 0.1332 | 0.6642 | 0.009691 | 0.01791 | -0.01843 | 0.02636 | 24 | 138 | 56 |
+| 5 | 0.2666 | 0.15 | 0.6689 | 0.006658 | 0.01297 | -0.02308 | 0.02505 | 24 | 186 | 82 |
+| 5.5 | 0.2331 | 0.1716 | 0.6642 | 0.005601 | 0.004823 | -0.0232 | 0.02004 | 30 | 198 | 85 |
+| 6 | 0.2 | 0.2 | 0.6689 | 0.001559 | -0.005048 | -0.02428 | 0.01153 | 54 | 198 | 73 |
+| 6.5 | 0.1664 | 0.2403 | 0.6642 | 0.0003212 | -0.01897 | -0.02261 | -0.003042 | 20 | 198 | 90 |
+| 7 | 0.1334 | 0.2998 | 0.6689 | -0.001197 | -0.03707 | -0.01961 | -0.0231 | 20 | 198 | 90 |
+| 7.5 | 0.09983 | 0.4007 | 0.8856 | -0.0009315 | -0.05611 | -0.02989 | -0.03459 | 20 | 198 | 90 |
+| 8 | 0.06679 | 0.5989 | 0.8919 | -0.0009692 | -0.1154 | -0.01754 | -0.03166 | 20 | 198 | 90 |
+| 8.5 | 0.03321 | 1.204 | 0.8919 | -0.0004789 | -0.06194 | -0.02982 | -0.02983 | 20 | 198 | 89 |
+
+Figure: [s2a_ut](step2a/figs/s2a_ut.png)
+
 
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
 
@@ -180,5 +200,14 @@ Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500
     No fit window (n_fit = 0) at x = 2.5, 3.0, 3.5 and 7.0 m.
   - s2a_flat_tanh: sigma_sim ranges from -0.046 (x = 2.5 m) to 0.138, and
     sigma_lsa_mean from 0.082 to 0.133, over a flat bottom.
+  - Stations x = 2.5, 3.0 and 3.5 m have the toe (slope break at x = 3 m) in
+    their window. There max |w_hp| at t = 0 is 1.6e-3 m/s (s2a_tanh) and
+    1.4e-3 m/s (s2a_ut), above the 0.01 U0 threshold of the fit window, so
+    their fit windows are empty or short.
+  - s2a_ut (500 delta/U0): max |w| goes from 6.0e-3 m/s at t = 0 to 4.7e-2 m/s
+    at 250 delta/U0; max |u| from 0.093 to about 0.117 m/s. The dye at
+    x < 4 m is overturned by 250 delta/U0 (figure). A dye front 2 to 4 cells
+    wide in the lower half of the column sits at x = 2.66 m (250 delta/U0)
+    and x = 1.16 m (495 delta/U0); u and w are smooth across it.
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.
