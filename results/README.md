@@ -80,6 +80,14 @@ No finished case yet.
 - When both rates are close to zero (e.g. conf40), the relative error `err`
   is ill-conditioned: compare the absolute values.
 - `weno5_nu0`: nu = 0, so its LSA is inviscid.
-- Steps 1b and 2b use delta/dz = 5 (step 1 base: 10).
+- Steps 1b and 2b use delta/dz = 5 (step 1 base: 10) and ndtfast = 5
+  (slow dt = 1.5e-3 s) because of a surface mode at larger dt: see the
+  numerical notes in the top-level README and `dt_tests.csv`. Flagged for
+  review: `step1b_ndtfast20/` holds the first step-1b runs (ndtfast = 20), in
+  which max |w| at the surface reached about 1.5 m/s.
+- Step 1 (ndtfast = 20): surface w at the end of each fit window is at most
+  1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
+  late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s
+  at the surface.
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.

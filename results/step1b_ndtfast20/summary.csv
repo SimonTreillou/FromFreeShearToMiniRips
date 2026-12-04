@@ -1,0 +1,4 @@
+name,profile,Re,Re_h,conf,dz_per_delta,adv,csound,bulk_beta,nbq_wdif,U0,nu,Fr,Ma,kdelta_max_sim,sigma_max_sim_nd,sigma_max_lsa_t0_nd,sigma_max_lsa_mean_nd,err_vs_lsa_mean_pct
+bl10_Re1e3,undertow_bl,100,1000,0.1,5,C4,20,0.3,True,0.3,0.0003,0.095783,0.015,1.482,0.0038295,-0.18627,0.00043258,785.28
+bl10_Re1e4,undertow_bl,1000,10000,0.1,5,C4,20,0.3,True,0.3,3e-05,0.095783,0.015,5.928,0.1621,0.25517,0.19424,-16.55
+par_Re1e4,undertow,1000,10000,0.1,5,C4,20,0.3,True,0.3,3e-05,0.095783,0.015,14.82,0.11271,-0.14899,-0.14899,-175.65

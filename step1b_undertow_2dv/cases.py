@@ -22,7 +22,9 @@ BASE1B.update(profile="undertow_bl", h=1.0, U0=0.3, delta=0.1, delta_b=0.1,
               n_lambda=3,            # Lx = 3 * 14.1 delta = 4.2 h
               dz_per_delta=5,        # dz = h/50 (delta_b/dz = 5; tanh at 5: sigma within 2% of LSA)
               kseed_delta=30.0,      # seed all modes with k h <= 30
-              t_end_nd=500.0, out_dt_nd=5.0)
+              t_end_nd=500.0, out_dt_nd=5.0,
+              ndtfast=5)             # slow dt = 1.5e-3 s: with 20 or 10 a surface mode blows up
+                                     # before t_end (dt_tests.py, README numerical notes)
 
 
 def make_cases():

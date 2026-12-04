@@ -6,9 +6,9 @@ beach with possible mini-rips.
 | Step | Configuration | Status |
 |------|---------------|--------|
 | 1  | 2DV, flat bottom, no waves, tanh shear layer, initial-value problem. Validation against linear stability analysis (LSA); sensitivity to Re (5 to 2000), shear, confinement, numerics | done: 23 cases (see results/README.md) |
-| 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | running |
+| 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | rerunning with ndtfast = 5 (see numerical notes) |
 | 2a | as 1, planar sloping bottom, initial-value problem | waits for the basin geometry |
-| 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run (delta/dz = 5) after step 1b |
+| 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run (delta/dz = 5, ndtfast = 5) after step 1b |
 | 3  | 3D + sloping bottom, no waves; onshore surface stress drives a pseudo-undertow (setup plus return flow) | waits for the basin geometry |
 | 4a | as 3, undertow-shaped wave-averaged forcing **without** vortex force | not started |
 | 4b | as 4a **with** vortex force (Stokes drift x vorticity, Craik-Leibovich) | not started |
@@ -101,7 +101,31 @@ Cost on 4 cores: about 2e-6 to 5e-6 core-seconds per cell and time step.
   Linear KH growth rates were identical for beta = 0.075 and 0.3 (case
   `bulk01` checks beta = 0.1). It is an explicit diffusion, so beta must stay
   below 1/2: a 3D run with 0.3 per direction (total 0.6) blew up at step 4.
-- The LSA assumes a rigid lid. Fr = U0/sqrt(gh) is below 0.16 in all cases.
+- **Surface mode and slow time step.** With a surface current, w at the top
+  level can grow from round-off at short wavelengths, and the mean surface
+  current then drifts. It depends on the slow time step dt and on the grid.
+  Bulk viscosity (beta = 0.45) and the seed have no effect on it. WENO5 and a
+  larger viscosity reduce it, and `NBQ_PRECISE` blows up sooner. Small 2DV
+  tests (Lx = 1.41 m, delta/dz = 5; `step1b_undertow_2dv/dt_tests.py`, full
+  table in `results/dt_tests.csv`), max |w| at the surface:
+
+  | test | dt [s] | at 60 s [m/s] | at 167 s [m/s] |
+  |---|---|---|---|
+  | parabolic undertow, ndtfast 20 | 5.9e-3 | 0.97 | |
+  | parabolic undertow, ndtfast 10 | 2.9e-3 | 3.9e-6 | 2.6e-3 |
+  | parabolic undertow, ndtfast 5 | 1.5e-3 | 2.6e-7 | 5.7e-8 |
+  | parabolic undertow, delta/dz = 10, ndtfast 20 | 2.9e-3 | 0.20 | |
+  | bed-layer undertow, ndtfast 20 / 10 | 5.9e-3 / 2.9e-3 | 1.3 / 2.7e-6 | |
+  | tanh, U0 = 0.3 m/s, ndtfast 20 / 10 | 5.9e-3 / 2.9e-3 | 1.3 / 1.1e-5 | |
+
+  Steps 1b and 2b therefore use ndtfast = 5. Step 1 used ndtfast = 20
+  (dt = 3e-3 s at delta/dz = 10). At the end of each step-1 fit window,
+  surface w is at most 1e-5 m/s (U050: 6.4e-5), i.e. at most 1.5 % of
+  max |w|. Late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and
+  0.026 m/s at the surface. The first step-1b runs (ndtfast = 20) are kept in
+  `results/step1b_ndtfast20/` for reference.
+- The LSA assumes a rigid lid, so it has no free-surface modes.
+  Fr = U0/sqrt(gh) is below 0.16 in all cases.
 - The shear layer is not forced: it thickens by viscous diffusion. The
   analysis therefore also runs the LSA on the simulated mean profile over the
   fit window.
