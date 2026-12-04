@@ -1,0 +1,6 @@
+# simulation output and build products
+step*/runs/
+*.nc
+Compile/
+__pycache__/
+*.pyc

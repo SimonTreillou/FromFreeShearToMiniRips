@@ -1,0 +1,114 @@
+! FromFreeShearToMiniRips -- step 1, case ${name}
+! Generated from templates/croco.nml by run_cases.py
+
+&croco_title
+  title = "${name}"
+/
+
+&croco_testcase
+  testcase_name = ''
+/
+
+&croco_time_stepping
+  dt = ${dt}
+  ndtfast = ${ndtfast}
+  ninfo = ${ninfo}
+/
+
+&croco_calendar
+  start_date    = "2000-01-01 00:00:00"
+  end_date      = "${end_date}"
+  calendar_type = "gregorian"
+/
+
+&croco_time_stepping_nbq
+  csound_nbq = ${csound}
+  visc2_nbq = ${visc2_nbq}
+/
+
+&croco_s_coord
+  theta_s = 0.
+  theta_b = 0.
+  hc = 1.e16
+/
+
+&croco_grid
+  grdname = "grd.nc"
+/
+
+&croco_initial
+  nrrec = 1
+  ininame = "ini.nc"
+/
+
+&croco_history
+  ldefhis = .true.
+  nwrt = ${nwrt}
+  nrpfhis = 0
+  hisname = "his.nc"
+/
+
+&croco_restart
+  nrst = ${nrst}
+  nrpfrst = -1
+  rstname = "rst.nc"
+/
+
+&croco_rho0
+  rho0 = 1000.
+/
+
+&croco_bottom_drag
+  rdrg = 0.
+  rdrg2 = 0.
+  Zobt = 0.
+  Cdb_min = 0.
+  Cdb_max = 0.
+/
+
+&croco_gamma2
+  gamma2 = 1.
+/
+
+&croco_lateral_visc
+  visc2 = ${nu}
+/
+
+&croco_tracer_diff2
+  tnu2 = 1*${nu}
+/
+
+&croco_vertical_mixing
+  Akv_bak = ${nu}
+  Akt_bak = 1*${nu}
+/
+
+&croco_lin_eos
+  R0 = 0.
+  T0 = 20.
+  S0 = 0.
+  Tcoef = 0.
+  Scoef = 0.
+/
+
+&croco_primary_history_fields
+  out_his_zeta = .true.
+  out_his_ubar = .true.
+  out_his_vbar = ${out_v}
+/
+
+&croco_primary_history_3d_fields
+  out_his_u = .true.
+  out_his_v = ${out_v}
+/
+
+&croco_primary_history_tracer_fields
+  out_his_tracer = 1*.true.
+/
+
+&croco_auxiliary_history_3d_fields
+  out_his_rho = .false.
+  out_his_omega = .false.
+  out_his_w = .true.
+  out_his_akv = .false.
+/
