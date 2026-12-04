@@ -80,7 +80,12 @@ Figures:
 
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
 
-No finished case yet.
+| name | Re | dz_per_delta | Lx | Ly | h | delta | U0 | t_E2D_max_nd | t_E3D_max_nd | E3D_over_E2D_at_E3D_max | max_rate_3D_nd | lambda_y_dominant | lambda_y_over_delta | lambda_y_over_h | max_w_surf | max_w |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| s2b_Re500 | 500 | 5 | 2.826 | 1.413 | 1 | 0.1 | 0.25 | 94.96 | 99.96 | 0.004134 | 0.1424 | 1.413 | 14.13 | 1.413 | 0.0004523 | 0.1413 |
+
+Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500_surface.png)
+
 
 ## Method notes
 
@@ -106,6 +111,12 @@ No finished case yet.
   0.29 to 0.23 m/s (par_Re1e4) and from 0.28 to 0.11 m/s (bl10_Re1e3)
   over the run, and ln A_m(t) is curved (e.g. bl10_Re1e4): the
   single-slope fit and the window-averaged LSA are not strictly comparable.
+- Step 2b (s2b_Re500), flagged for review: E3D is still growing at t_end
+  (its maximum is the last output), and the dominant spanwise wavelength is
+  the lowest resolved one (lambda_y = Ly), so both are limited by the run
+  length and the box width. The primary-mode comparison uses the LSA of
+  the initial profile only. max |w| at the surface: 4.5e-4 m/s
+  (max |w|: 0.14 m/s).
 - Step 1 (ndtfast = 20): surface w at the end of each fit window is at most
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s

@@ -84,7 +84,9 @@ def analyse(name):
                E3D_over_E2D_at_E3D_max=float(E3D[ip] / E2D[ip]),
                max_rate_3D_nd=float(np.nanmax(rate3[1:]) * dl / U0),
                lambda_y_dominant=float(lam_y), lambda_y_over_delta=float(lam_y / dl),
-               lambda_y_over_h=float(lam_y / c["h"]))
+               lambda_y_over_h=float(lam_y / c["h"]),
+               # check for the surface mode (README numerical notes)
+               max_w_surf=float(np.abs(w[:, -1]).max()), max_w=float(np.abs(w).max()))
     os.makedirs(os.path.join(OUT, "figs"), exist_ok=True)
     json.dump(res, open(os.path.join(OUT, f"{name}.json"), "w"), indent=1)
 
