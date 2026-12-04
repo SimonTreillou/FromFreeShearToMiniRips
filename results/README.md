@@ -68,12 +68,14 @@ Non-dimensional with the surface velocity Us and depth h: sigma h / Us, k h (col
 | bl10_Re1e3 | undertow_bl | 1000 | 0.0003 | 1.482 | 0.003702 | -0.1863 | -0.002994 | -223.7 |
 | bl10_Re1e4 | undertow_bl | 10000 | 3e-05 | 7.41 | 0.08144 | 0.2763 | 0.1217 | -33.1 |
 | bl10_Re3e3 | undertow_bl | 3000 | 0.0001 | 1.482 | -0.01098 | -0.1204 | 0.005706 | -292.5 |
+| bl20_Re1e4 | undertow_bl | 10000 | 3e-05 | 5.928 | 0.0136 | 0.1097 | 0.02662 | -48.9 |
 | par_Re1e4 | undertow | 10000 | 3e-05 | 1.482 | -0.01575 | -0.05237 | -0.03583 | -56.06 |
 
 Figures:
 - [bl10_Re1e3](step1b/figs/bl10_Re1e3.png)
 - [bl10_Re1e4](step1b/figs/bl10_Re1e4.png)
 - [bl10_Re3e3](step1b/figs/bl10_Re3e3.png)
+- [bl20_Re1e4](step1b/figs/bl20_Re1e4.png)
 - [par_Re1e4](step1b/figs/par_Re1e4.png)
 
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
