@@ -143,6 +143,33 @@ Figure: [s2a_flat_tanh](step2a/figs/s2a_flat_tanh.png)
 Figure: [s2a_ut](step2a/figs/s2a_ut.png)
 
 
+## Step 2c: forced surf zone, 2DV (DRAFT diagnostic)
+
+Flow from rest forced by a body force in an upper layer (alpha = 0.4, beta = 0.1 of the local depth D; see `step2c_surfzone_2dv/cases.py`). Per station: delta = beta D; linear window [t0, t1] in s; dU_t1: velocity jump of the column profile at t1 [m/s]; G_sim = ln A(t1) - ln A(t0) (windowed FFT, width 2 local KH wavelengths); G_lsa = integral of the LSA growth rate of the instantaneous column profile over the same window; G_glob: global Fourier modes (periodic flat control only); err_base_*: max |u_CROCO - u_1D| / max |u_1D| of the column profile against a 1D forced column model at 4 and 8 s; err_shape_*: the same with depth means removed; ubar_*: depth mean of the CROCO column [m/s]; G_*_8s: G_sim and G_lsa with the window starting at 8 s.
+
+### s2c_flat
+
+| x | D | delta | kdelta | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | G_sim_8s | G_lsa_8s | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7.5 | 0.1 | 0.01 | 0.4446 | 4.001 | 12.4 | 43 | 0.1972 | 6.287 | 7.044 | 6.324 | 4.878 | 4.9 | 0.0005331 | 0.0005233 | 0.0003413 | 0.0004054 | 0.01226 | 0.04401 |
+
+Figure: [s2c_flat](step2c/figs/s2c_flat.png)
+
+### s2c_base
+
+| x | D | delta | kdelta | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | G_sim_8s | G_lsa_8s | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 6 | 0.2001 | 0.02001 | 0.2229 | 4.199 | 9.198 | 26 | 0.1312 | 1.818 | 1.3 | nan | 0.3953 | 0.4524 | 0.207 | 0.05902 | 0.02131 | 0.02631 | 0.003497 | -0.001897 |
+| 6.25 | 0.1834 | 0.01834 | 0.2216 | 4.199 | 9.198 | 26 | 0.1342 | 2.18 | 1.441 | nan | 0.4611 | 0.5048 | 0.2341 | 0.05969 | 0.004665 | 0.07672 | 0.004236 | -0.002289 |
+| 6.5 | 0.1667 | 0.01667 | 0.222 | 4.199 | 13.4 | 47 | 0.2193 | 2.119 | 4.316 | nan | 3.307 | 3.292 | 0.2798 | 0.06936 | 0.008205 | 0.09056 | 0.005 | -0.002739 |
+| 6.75 | 0.1501 | 0.01501 | 0.4448 | 4.199 | 15.6 | 58 | 0.2672 | 3.377 | 8.153 | nan | 5.009 | 6.654 | 0.3269 | 0.08016 | 0.01198 | 0.1033 | 0.005784 | -0.003259 |
+| 7 | 0.1334 | 0.01334 | 0.4458 | 4.199 | 14.4 | 52 | 0.2421 | 4.336 | 7.469 | nan | 4.613 | 5.818 | 0.3758 | 0.09293 | 0.0165 | 0.1186 | 0.006584 | -0.003863 |
+| 7.25 | 0.1167 | 0.01167 | 0.2236 | 4.199 | 13.8 | 49 | 0.2309 | 3.04 | 6.276 | nan | 3.411 | 4.857 | 0.4264 | 0.108 | 0.02199 | 0.1371 | 0.007394 | -0.004558 |
+| 7.5 | 0.1001 | 0.01001 | 0.4428 | 4.199 | 13.2 | 46 | 0.2198 | 4.77 | 7.24 | nan | 4.529 | 5.186 | 0.4786 | 0.1258 | 0.02873 | 0.1597 | 0.008206 | -0.005345 |
+
+Figure: [s2c_base](step2c/figs/s2c_base.png)
+
+
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
 
 | name | Re | dz_per_delta | Lx | Ly | h | delta | U0 | t_E2D_max_nd | t_E3D_max_nd | E3D_over_E2D_at_E3D_max | max_rate_3D_nd | lambda_y_dominant | lambda_y_over_delta | lambda_y_over_h | max_w_surf | max_w |
@@ -209,5 +236,25 @@ Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500
     x < 4 m is overturned by 250 delta/U0 (figure). A dye front 2 to 4 cells
     wide in the lower half of the column sits at x = 2.66 m (250 delta/U0)
     and x = 1.16 m (495 delta/U0); u and w are smooth across it.
+- Step 2c, flagged for review (draft diagnostic, not yet defined):
+  - Forcing check, flat periodic control (s2c_flat): column profile within
+    0.1 % of the 1D forced column model at 4 and 8 s.
+  - s2c_flat (x = 7.5 m stands for D = 0.1 m): Delta ln A = 6.29 (window),
+    6.32 (global modes), integral of sigma_LSA = 7.04 over [4.0, 12.4] s;
+    0.65 vs 1.38 over [4, 7] s; 5.64 vs 5.66 over [7, 12.4] s.
+  - s2c_base, column profiles: CROCO columns have a depth mean that the 1D
+    model (setup established instantly) does not have: +0.0035 to
+    +0.0082 m/s at 4 s, -0.0019 to -0.0053 m/s at 8 s. With the depth
+    means removed, the profiles differ from the 1D model by 0.5 to 2.9 % at
+    4 s and 2.6 to 16 % at 8 s (largest shoreward).
+  - s2c_base, A(t) has an early maximum (t of about 1 to 4 s) and a minimum
+    near 6.5 to 7 s at x >= 6.5 m, inside the default window (start 4 s).
+    The G_*_8s columns start the window at 8 s instead.
+  - s2c_base: at x = 6.0, 6.25, 6.5 and 7.25 m the selected k is the lowest
+    resolved bin (k delta about 0.22). The windows at 6.0 and 6.25 m reach
+    into the forcing ramp (x = 5 to 6 m), where the largest |w| sits at
+    early times (x = 5.45 m).
+  - s2c_base dye (figure): billows between x of about 7.3 and 8.3 m at 14 s.
+    Stations beyond 7.5 m are not analysed (delta/dx < 5 there).
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.

@@ -29,13 +29,16 @@
 #define TS_DIF2
 #define TS_MIX_S
 #undef  SALINITY
-                         /* No forcing: zero surface/bottom fluxes, no drag */
+                         /* Zero surface/bottom fluxes, no drag */
 #define ANA_SMFLUX
 #define ANA_STFLUX
 #define ANA_BTFLUX
 #define ANA_SSFLUX
 #define ANA_BSFLUX
 #define NO_FRCFILE
+                         /* Step 2c: analytical body force in an upper layer
+                            (my_croco rhs3d.F; parameters in surf_bodyforce.h) */
+#${surf_bodyforce}  SURF_BODYFORCE
 #${pgf_flat}  PGF_FLAT_BOTTOM
 
 #include "cppdefs_dev.h"

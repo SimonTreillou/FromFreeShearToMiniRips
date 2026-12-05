@@ -71,6 +71,7 @@ def template_values(c, d):
                 D_wetdry=f"{c.get('D_wetdry', 0.001):g}",
                 pgf_flat="undef" if c.get("slope") else "define",
                 nbq_freeslip="define" if c.get("slope") else "undef",
+                surf_bodyforce="define" if c.get("bf_F0") else "undef",   # step 2c
                 LLm=d["LLm"], MMm=d["MMm"], N=d["N"],
                 np_xi=c["np_xi"], np_eta=c.get("np_eta", 1), dt=f"{d['dt']:.6e}",
                 ndtfast=c["ndtfast"], ninfo=max(1, d["nwrt"]),
@@ -106,6 +107,10 @@ def setup(name):
     fill("cppdefs.h", os.path.join(rd, "cppdefs.h"), vals)
     fill("param.h", os.path.join(rd, "param.h"), vals)
     fill("croco.nml", os.path.join(rd, "croco.nml"), vals)
+    if c.get("bf_F0"):                                   # step 2c: body-force parameters
+        fill("surf_bodyforce.h", os.path.join(rd, "surf_bodyforce.h"),
+             {k: f"{d[k] if k in d else c[k]:.6e}" for k in
+              ("bf_F0", "bf_alpha", "bf_beta", "bf_x0", "bf_x1", "bf_Dtaper", "bf_tramp")})
 
     info = make_inputs(c, d, rd)
 
