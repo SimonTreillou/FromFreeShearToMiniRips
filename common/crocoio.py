@@ -174,7 +174,8 @@ def _divergence(u, v, w, dx, dy, zw_r):
 
 
 def write_initial_slope(fname, LLm, N, dx, h, D_wetdry, U_of_z, envelope,
-                        amp_w, kmax, seed=0, dye_of_z=None, taper=None, phase=None):
+                        amp_w, kmax, seed=0, dye_of_z=None, taper=None, phase=None,
+                        zeta0=None):
     """2DV initial state over a variable bottom with walls at both ends
     (step 2c). Base flow and perturbation come from one streamfunction psi
     at (u point, w level), so the state is divergence-free in CROCO's flux
@@ -194,12 +195,16 @@ def write_initial_slope(fname, LLm, N, dx, h, D_wetdry, U_of_z, envelope,
     dye_of_z  : callable dye(z, zb, D) at rho points
     phase     : optional callable phi(x): single-wavelength seed sin(phi(x))
                 instead of the random multi-mode seed (kmax, seed unused)
+    zeta0     : optional initial free surface at rho points (LLm+2,), used
+                in wet cells (e.g. the steady setup of a forcing)
     Dry cells: zeta = D_wetdry - h (water depth D_wetdry), no flow.
     """
     rng = np.random.default_rng(seed)
     xr, yr, xu, _ = grid_coords(LLm, 1, dx, dx)
     hr = h[1]                                            # (LLm+2,)
     zeta = np.where(hr < D_wetdry, D_wetdry - hr, 0.0)
+    if zeta0 is not None:
+        zeta = np.where(hr + zeta0 > D_wetdry, zeta0, zeta)
     Dr = hr + zeta                                       # water depth >= D_wetdry
     s_w = np.linspace(-1.0, 0.0, N + 1)
     zw_r = zeta[None] + Dr[None] * s_w[:, None]          # (N+1, LLm+2), Vtransform 2, hc -> inf

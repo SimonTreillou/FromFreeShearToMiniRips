@@ -129,6 +129,13 @@ def make_cases():
         closed_x=False, wet_dry=False, np_xi=4, stations=[7.5])
     # Sherlock: delta/dz = 10 (N = 100), dx halved
     add("s2c_hr", dz_per_delta=10, np_xi=16)
+    # Diagnostic tests of the early disturbance in s2c_base (first 6 s, output
+    # every 0.02 s): forcing without seed, seed without forcing
+    dbg = dict(t_end=6.0, out_dt=0.02, np_xi=2)
+    add("s2c_dbg_noseed", amp_w=0.0, **dbg)
+    add("s2c_dbg_noforce", bf_F0=0.0, **dbg)
+    # initial free surface = steady setup of the forcing (no seiche at start)
+    add("s2c_dbg_setup", init_setup=True, t_end=6.0, out_dt=0.2, np_xi=4)
     return cases
 
 

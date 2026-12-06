@@ -80,16 +80,16 @@ Figures:
 
 ## Step 2c: forced surf zone, 2DV (DRAFT diagnostic)
 
-Flow from rest forced by a body force in an upper layer, constant in time (alpha = 0.4, beta = 0.1 of the local depth D; see `step2c_surfzone_2dv/cases.py`). Seed: a single wavelength at the local KH wavelength (k delta = 0.4446, delta = beta D). Per station: k imposed (Fourier bin with the largest predicted amplification for the 1D column-model profile up to t_peak, the time of the largest windowed energy); linear window from t0 = 4 s to t1, the last time with max |w_hp| <= 1 % of the current velocity jump; dU_t1: velocity jump of the column profile at t1 [m/s]; G_sim = ln A(t1) - ln A(t0) (windowed FFT, width 2 local KH wavelengths); G_lsa = integral of the LSA growth rate of the instantaneous column profile over the same window; G_glob: global Fourier modes (periodic flat control only; its rows are 4 positions of the same window); err_base_*: max |u_CROCO - u_1D| / max |u_1D| of the column profile against a 1D forced column model at 4 and 8 s; err_shape_*: the same with depth means removed; ubar_*: depth mean of the CROCO column [m/s]; force_var(_lin): max relative change of the column-integrated force over the run (up to t1). Times in s.
+Flow from rest forced by a body force in an upper layer, constant in time (alpha = 0.4, beta = 0.1 of the local depth D; see `step2c_surfzone_2dv/cases.py`). Seed: a single wavelength at the local KH wavelength (k delta = 0.4446, delta = beta D). Per station: k imposed (Fourier bin with the largest predicted amplification for the 1D column-model profile up to t_peak, the time of the largest windowed energy); linear window from t0 = 4 s to t1, the last time with max |w_hp| <= 1 % of the current velocity jump; dU_t1: velocity jump of the column profile at t1 [m/s]; G_sim = ln A(t1) - ln A(t0) (windowed FFT, width 2 local KH wavelengths, a quadratic in x removed from w in each window); G_lsa = integral of the LSA growth rate of the instantaneous column profile over the same window; G_glob: global Fourier modes (periodic flat control only; its rows are 4 positions of the same window); err_base_*: max |u_CROCO - u_1D| / max |u_1D| of the column profile against a 1D forced column model at 4 and 8 s; err_shape_*: the same with depth means removed; ubar_*: depth mean of the CROCO column [m/s]; force_var(_lin): max relative change of the column-integrated force over the run (up to t1). Times in s.
 
 ### s2c_flat
 
 | x | D | delta | kdelta | t_peak | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s | force_var_lin | force_var |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 7.642 | 0.1 | 0.01 | 0.4415 | 12.6 | 4.001 | 8.802 | 25 | 0.1759 | 4.478 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
-| 7.925 | 0.1 | 0.01 | 0.4415 | 12.6 | 4.001 | 8.802 | 25 | 0.1759 | 4.478 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
-| 8.208 | 0.1 | 0.01 | 0.4415 | 12.6 | 4.001 | 8.802 | 25 | 0.1759 | 4.478 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
-| 8.49 | 0.1 | 0.01 | 0.4415 | 12.6 | 4.001 | 8.802 | 25 | 0.1759 | 4.478 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
+| 7.642 | 0.1 | 0.01 | 0.4415 | 12.4 | 4.001 | 8.802 | 25 | 0.1759 | 4.462 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
+| 7.925 | 0.1 | 0.01 | 0.4415 | 12.4 | 4.001 | 8.802 | 25 | 0.1759 | 4.462 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
+| 8.208 | 0.1 | 0.01 | 0.4415 | 12.4 | 4.001 | 8.802 | 25 | 0.1759 | 4.462 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
+| 8.49 | 0.1 | 0.01 | 0.4415 | 12.4 | 4.001 | 8.802 | 25 | 0.1759 | 4.462 | 4.559 | 4.478 | 0.0003918 | 0.0003738 | 0.0003107 | 0.0003146 | 0.03201 | 0.06402 | 8.137e-05 | 0.005359 |
 
 Figure: [s2c_flat](step2c/figs/s2c_flat.png)
 
@@ -97,13 +97,13 @@ Figure: [s2c_flat](step2c/figs/s2c_flat.png)
 
 | x | D | delta | kdelta | t_peak | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s | force_var_lin | force_var |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5.999 | 0.2001 | 0.02001 | 0.4442 | 12.6 | 3.999 | 7.398 | 18 | 0.1462 | 1.401 | 1.582 | nan | 0.03246 | 0.07845 | 0.02796 | 0.04225 | 6.709e-06 | -0.003301 | 0.007053 | 0.009144 |
-| 6.249 | 0.1834 | 0.01834 | 0.4415 | 16.6 | 3.999 | 7.598 | 19 | 0.153 | 1.807 | 1.912 | nan | 0.03108 | 0.1412 | 0.03158 | 0.1825 | 0.0001721 | -0.003852 | 0.006315 | 0.03097 |
-| 6.499 | 0.1667 | 0.01667 | 0.442 | 16 | 3.999 | 10.2 | 32 | 0.2054 | 3.195 | 4.242 | nan | 0.04445 | 0.1565 | 0.04021 | 0.2026 | 0.0003659 | -0.004364 | 0.005309 | 0.03832 |
-| 6.749 | 0.1501 | 0.01501 | 0.4427 | 15.6 | 3.999 | 11.8 | 40 | 0.2382 | 5.407 | 6.174 | nan | 0.06059 | 0.1736 | 0.04898 | 0.2227 | 0.0006738 | -0.00471 | 0.005692 | 0.02201 |
-| 6.999 | 0.1334 | 0.01334 | 0.4435 | 14.8 | 3.999 | 11.2 | 37 | 0.227 | 5.317 | 5.997 | nan | 0.08303 | 0.1962 | 0.06013 | 0.2451 | 0.001151 | -0.00475 | 0.003219 | 0.01187 |
-| 7.249 | 0.1167 | 0.01167 | 0.4445 | 14 | 3.999 | 10.4 | 33 | 0.2114 | 5.218 | 5.583 | nan | 0.1094 | 0.2252 | 0.07409 | 0.2701 | 0.001657 | -0.004416 | 0.004945 | 0.008971 |
-| 7.499 | 0.1001 | 0.01001 | 0.4397 | 13 | 3.999 | 9.798 | 30 | 0.1997 | 4.865 | 5.369 | nan | 0.1403 | 0.2588 | 0.09186 | 0.298 | 0.002163 | -0.003926 | 0.008705 | 0.01982 |
+| 5.999 | 0.2001 | 0.02001 | 0.4442 | 13 | 3.999 | 7.398 | 18 | 0.1462 | 1.989 | 1.582 | nan | 0.03246 | 0.07845 | 0.02796 | 0.04225 | 6.709e-06 | -0.003301 | 0.007053 | 0.009144 |
+| 6.249 | 0.1834 | 0.01834 | 0.4415 | 16.8 | 3.999 | 7.598 | 19 | 0.153 | 1.901 | 1.912 | nan | 0.03108 | 0.1412 | 0.03158 | 0.1825 | 0.0001721 | -0.003852 | 0.006315 | 0.03097 |
+| 6.499 | 0.1667 | 0.01667 | 0.442 | 16 | 3.999 | 10.2 | 32 | 0.2054 | 4.336 | 4.242 | nan | 0.04445 | 0.1565 | 0.04021 | 0.2026 | 0.0003659 | -0.004364 | 0.005309 | 0.03832 |
+| 6.749 | 0.1501 | 0.01501 | 0.4427 | 15.4 | 3.999 | 11.8 | 40 | 0.2382 | 6.4 | 6.174 | nan | 0.06059 | 0.1736 | 0.04898 | 0.2227 | 0.0006738 | -0.00471 | 0.005692 | 0.02201 |
+| 6.999 | 0.1334 | 0.01334 | 0.4435 | 14.8 | 3.999 | 11.2 | 37 | 0.227 | 6.097 | 5.997 | nan | 0.08303 | 0.1962 | 0.06013 | 0.2451 | 0.001151 | -0.00475 | 0.003219 | 0.01187 |
+| 7.249 | 0.1167 | 0.01167 | 0.4445 | 14 | 3.999 | 10.4 | 33 | 0.2114 | 6.006 | 5.583 | nan | 0.1094 | 0.2252 | 0.07409 | 0.2701 | 0.001657 | -0.004416 | 0.004945 | 0.008971 |
+| 7.499 | 0.1001 | 0.01001 | 0.4397 | 13.2 | 3.999 | 9.798 | 30 | 0.1997 | 5.578 | 5.369 | nan | 0.1403 | 0.2588 | 0.09186 | 0.298 | 0.002163 | -0.003926 | 0.008705 | 0.01982 |
 
 Figure: [s2c_base](step2c/figs/s2c_base.png)
 
@@ -162,17 +162,25 @@ Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500
   - Forcing constant in time: the column-integrated force varies by at most
     0.9 % up to t1 (s2c_flat: 8e-5), and by up to 3.7 % over the whole run
     (s2c_flat: 0.5 %), once the billows deform the free surface.
-  - s2c_base: k delta = 0.44 at all stations. G_sim / G_lsa = 0.89, 0.95,
-    0.75, 0.88, 0.89, 0.94, 0.91 at x = 6.0 to 7.5 m.
-  - s2c_base, A(t): irregular (about 5e-5 to 5e-4) at x >= 6.5 m until about
-    5 s, inside the window (start 4 s); the flat control has no such phase.
-    At x = 6.0 and 6.25 m, A reaches 1e-3 to 1e-2 by 4 s and the window ends
-    at 7.4 and 7.6 s; these windows reach into the forcing ramp (x = 5 to
-    6 m).
-  - s2c_base, column profiles: depth mean of the CROCO columns +0.0000 to
-    +0.0022 m/s at 4 s and -0.0033 to -0.0048 m/s at 8 s (zero in the 1D
-    model). With depth means removed, the profiles differ from the 1D model
-    by 2.8 to 9.2 % at 4 s and 4.2 to 30 % at 8 s (largest shoreward).
+  - s2c_base: k delta = 0.44 at all stations. With a quadratic removed from
+    w in each window (DETREND, see below): G_sim / G_lsa = 1.26, 0.99, 1.02,
+    1.04, 1.02, 1.08, 1.04 at x = 6.0 to 7.5 m. With only the window mean
+    removed: 0.89, 0.95, 0.75, 0.88, 0.89, 0.94, 0.91.
+  - s2c_base, early disturbance: switching the forcing on at t = 0 excites
+    the basin seiche (top-level README, numerical notes). Its basin-scale w
+    leaked into the KH bin and made A(t) irregular before about 5 s at
+    x >= 6.5 m; with DETREND, A stays at the seed level until about 4 s. At
+    x = 6.0 and 6.25 m, A reaches 1e-3 to 1e-2 by 4 s and the window ends at
+    7.4 and 7.6 s; these windows reach into the forcing ramp (x = 5 to 6 m).
+  - s2c_dbg_setup (6 s test, initial free surface = steady setup of the
+    forcing): free-surface change at x = 5 m at most 0.03 mm (s2c_base: up to
+    1.8 mm), depth-mean u at most 0.9 mm/s at x = 7 m and 2.6 mm/s at
+    x = 8.5 m (s2c_base: about 10 and 22 mm/s).
+  - s2c_base, column profiles: depth mean of the CROCO columns (the seiche
+    velocity) +0.0000 to +0.0022 m/s at 4 s and -0.0033 to -0.0048 m/s at
+    8 s (zero in the 1D model). With depth means removed, the profiles
+    differ from the 1D model by 2.8 to 9.2 % at 4 s and 4.2 to 30 % at 8 s
+    (largest shoreward).
   - s2c_base dye (figure): at 14 s, a regular train of billows between x of
     about 6.6 and 7.9 m, and a large overturned structure at x of about 6.0
     to 6.4 m (onshore end of the forcing ramp). Stations beyond 7.5 m are not

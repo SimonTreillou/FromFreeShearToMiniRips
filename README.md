@@ -223,6 +223,23 @@ times the cells x steps.
   with the single-wavelength seed all positions give the global value
   (5.98). A single-wavelength seed in 2DV does not seed subharmonics
   (pairing).
+- **Step-2c early disturbance: basin seiche.** Switching the forcing on at
+  t = 0 in the closed basin excites long-wave (seiche) modes (periods 8.6 and
+  4.7 s for modes 1 and 2 of the wall-to-shoreline basin). A 1D linear
+  long-wave model with the depth-mean forcing reproduces CROCO's free surface
+  and depth-mean velocity over the first 4 to 5 s (e.g. zeta at x = 5 m:
+  -1.218 vs -1.227 mm at 2 s; depth-mean u at x = 7 m: 9.88 vs 9.98 mm/s).
+  The depth-mean velocity reaches about 2 cm/s near the shore (x = 8.5 m). A
+  forcing-only run without seed has the same early signal; a seed-only run
+  without forcing has none. The seiche's w is basin-scale and close to linear
+  in depth; it leaked into the KH Fourier bin of the 2-wavelength windows and
+  made A(t) irregular before about 5 s. `analyse.py` therefore removes a
+  quadratic in x from w in each window before the FFT (flat control
+  unchanged: 4.46 vs 4.48). The depth means of the column profiles (`ubar`)
+  are the seiche velocity. Option `init_setup` (test case s2c_dbg_setup)
+  starts from the steady setup of the forcing instead of a flat surface; the
+  forcing stays constant from t = 0 and the seiche is about 10 to 50 times
+  smaller over the first 6 s.
 - **Step-2c forcing check.** On the flat periodic control, the column profile
   matches a 1D forced diffusion model to 0.04 % of its maximum at 4 and 8 s.
 

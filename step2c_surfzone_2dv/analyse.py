@@ -19,9 +19,11 @@ amplification over the linear window rather than as one rate.
    mean removed from both; ubar: depth mean of the CROCO column profile.
 2. Growth. At each station x_c (local depth D, delta = beta D, local KH
    wavelength lambda = 2 pi delta / 0.4446):
-     A(k, t)   w on a window of width 2 lambda centred at x_c, window mean
-               removed, Hann-tapered, Fourier-transformed along x at each
-               w level; A = sqrt(sum_z |w_k|^2 dz)
+     A(k, t)   w on a window of width 2 lambda centred at x_c, a quadratic in
+               x removed at each level (DETREND: the basin-scale long wave
+               otherwise leaks into the KH bin), Hann-tapered,
+               Fourier-transformed along x at each w level;
+               A = sqrt(sum_z |w_k|^2 dz)
      sigma_LSA(k, t)  LSA (rigid lid, CROCO viscous operator) of the column
                profile (u averaged over x_c +- lambda/2 along sigma levels),
                sampled every LSA_DT s and interpolated (0 at t = 0, flow at rest)
@@ -68,6 +70,9 @@ N_WIN = 2            # window width in local KH wavelengths
 T_START = 4.0        # [s] start of the linear window (fixed)
 LIN_FRAC = 0.01      # end of the linear window: max |w_hp| <= LIN_FRAC dU(t)
 N_FLAT_WIN = 4       # s2c_flat: window positions across the periodic domain
+DETREND = 2          # polynomial (degree) removed from w in each window before the
+                     # FFT: removes the leakage of the basin-scale long wave (seiche)
+                     # into the KH bin (0 = window mean only)
 LSA_DT = 1.0         # [s] LSA sampling interval
 N_LSA = 100          # Chebyshev points
 
@@ -179,7 +184,10 @@ def analyse(name, runs=RUNS, out=OUT):
         w_all = Dt["w"]
         whp = take(w_all - uniform_filter1d(w_all, nlam, axis=2, mode="wrap" if per else "nearest"))
         ww = take(w_all)
-        ww = ww - ww.mean(2, keepdims=True)
+        xw = (np.arange(nw) - nw // 2) * dx
+        V = np.vander(xw, DETREND + 1)
+        coef = np.linalg.lstsq(V, ww.reshape(-1, nw).T, rcond=None)[0]
+        ww = ww - (V @ coef).T.reshape(ww.shape)
         F = np.abs(np.fft.rfft(ww * np.hanning(nw), axis=2)) ** 2
         k = 2 * np.pi * np.arange(nw // 2 + 1) / (nw * dx)
         ms = [m for m in range(1, len(k)) if 0.1 <= k[m] * dl <= 1.1]

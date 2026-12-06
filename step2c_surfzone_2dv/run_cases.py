@@ -21,6 +21,24 @@ cases2c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cases2c)
 
 
+def setup_eta(c, d, xr, h):
+    """Steady setup of the forcing at rho points: g d(eta)/dx = depth-mean
+    force per unit mass, zero mean over the wet cells (volume unchanged)."""
+    dx = d["dx"]
+    xu = 0.5 * (xr[1:] + xr[:-1]) + d["x_off"]
+    Du = 0.5 * (h[1:] + h[:-1])
+    X = np.clip((xu - c["bf_x0_basin"]) / (c["bf_x1_basin"] - c["bf_x0_basin"]), 0, 1)
+    X = 0.5 * (1 - np.cos(np.pi * X))
+    s = np.linspace(-1, 0, 401)
+    Fbar = np.array([c["bf_F0"] * Xi * (1 - np.exp(-(D / c["bf_Dtaper"]) ** 2)) * np.trapezoid(
+        0.5 * (1 + np.tanh((s * D + c["bf_alpha"] * D) / (c["bf_beta"] * D))), s)
+        if D > 2 * c["D_wetdry"] else 0.0 for Xi, D in zip(X, Du)])
+    eta = np.concatenate([[0.0], np.cumsum(Fbar * dx / 9.81)])
+    wet = h > 2 * c["D_wetdry"]
+    eta -= eta[wet].mean()
+    return eta
+
+
 def make_inputs(c, d, rd):
     LLm, N, dx = d["LLm"], d["N"], d["dx"]
     al, be = c["bf_alpha"], c["bf_beta"]
@@ -52,6 +70,7 @@ def make_inputs(c, d, rd):
         lambda z, zb, D: np.sin(np.pi * (z - zb) / D),
         amp_w=c["amp_w"], kmax=0.0, seed=c["seed"],
         phase=lambda xx: np.interp(xx, xu, phi_u),
+        zeta0=setup_eta(c, d, xr, h[1]) if c.get("init_setup") else None,
         # dye: 1 in the forced layer, 0 below (same tanh as the force)
         dye_of_z=lambda z, zb, D: 0.5 * (1 + np.tanh((z - zb - D + al * D) / (be * D))),
         taper=taper)
