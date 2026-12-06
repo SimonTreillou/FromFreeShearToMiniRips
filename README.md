@@ -9,7 +9,7 @@ beach with possible mini-rips.
 | 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | done: 5 cases, ndtfast = 5 (see numerical notes) |
 | 2a | as 1 over the WaveBasin_CROCO beach, unforced | dropped (Dec 2026), replaced by 2c (forced base flow). Code and results are in the git history (commit 9a71558) |
 | 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run done (delta/dz = 5, ndtfast = 5); 3D phase not finished at t_end. `s2b_hr` (delta/dz = 10, 2 x 2 wavelengths, 200 delta/U0) ready for Sherlock |
-| 2c | 2DV, surf zone of the WaveBasin_CROCO beach only (wall at x = 4.5 m, shoreline at 9 m, wet/dry), flow from rest forced by a body force in an upper layer, constant in time (a roller-like momentum input, `SURF_BODYFORCE`); primary (KH) billows at the base of the forced layer | coarse runs (delta/dz = 5) done: s2c_base and the flat periodic control s2c_flat; forcing checked against a 1D column model; `s2c_hr` (delta/dz = 10) ready for Sherlock; growth diagnostic is a draft |
+| 2c | 2DV, surf zone of the WaveBasin_CROCO beach only (wall at x = 4.5 m, shoreline at 9 m, wet/dry), flow from rest forced by a body force in an upper layer, constant in time (a roller-like momentum input, `SURF_BODYFORCE`); primary (KH) billows at the base of the forced layer | coarse local runs done (s2c_base_flatstart, flat control s2c_flat, diagnostic tests); forcing checked against a 1D column model; early disturbance identified as the basin seiche. Ready for Sherlock: s2c_base (initial setup), a 7-case sweep (Re, forcing, layer depth and thickness) and s2c_hr (delta/dz = 10); growth diagnostic is a draft |
 | 3  | 3D + sloping bottom, no waves; onshore surface stress drives a pseudo-undertow (setup plus return flow) | waits for the basin geometry |
 | 4a | as 3, undertow-shaped wave-averaged forcing **without** vortex force | not started |
 | 4b | as 4a **with** vortex force (Stokes drift x vorticity, Craik-Leibovich) | not started |
@@ -112,8 +112,8 @@ Cost: about 1e-6 core-seconds per cell and time step with ndtfast = 5
 
 ## Running on Sherlock
 
-The cases ending in `_hr` (s2b_hr, s2c_hr) are meant for
-Sherlock. On a login node, with the modules of
+The cases ending in `_hr` (s2b_hr, s2c_hr), and the step-2c base case and
+sweep, are meant for Sherlock. On a login node, with the modules of
 `step1_free_shear_2dv/templates/jobsub` loaded (gcc, openmpi, netcdf, hdf5,
 netcdf-c, netcdf-fortran) and Python with numpy, scipy, matplotlib, netCDF4:
 
@@ -140,10 +140,36 @@ template.
 |---|---|---|---|---|---|
 | s2b_hr | 280 x 280 x 100 | 105 680 | 64 (8 x 8) | about 250 core-h | about 10 GB |
 | s2c_hr | 4800 x 100 | 266 700 | 16 | about 30 core-h | about 1.8 GB |
+| s2c_base, s2c_Re250, s2c_Re1000, s2c_a03, s2c_a05 | 2400 x 50 | 134 633 | 8 | about 4 core-h each | about 0.45 GB each |
+| s2c_F001 (t_end 30 s) | 2400 x 50 | 200 000 | 8 | about 6 core-h | about 0.7 GB |
+| s2c_F004 (t_end 15 s) | 2400 x 50 | 100 000 | 8 | about 3 core-h | about 0.35 GB |
+| s2c_b015 | 1600 x 33 | 88 900 | 8 | about 1 core-h | about 0.2 GB |
 
 The estimates use the cost measured here; Sherlock nodes may differ.
-s2c_base (2400 x 50, 134 633 steps) took 3515 s on 4 cores; s2c_hr has 8
-times the cells x steps.
+s2c_base_flatstart (2400 x 50, 134 633 steps) took 3515 s on 4 cores.
+
+Step 2c, all Sherlock cases (about 60 core-h in total):
+
+```bash
+cd step2c_surfzone_2dv
+CASES="s2c_base s2c_Re250 s2c_Re1000 s2c_F001 s2c_F004 s2c_a03 s2c_a05 s2c_b015 s2c_hr"
+python3 run_cases.py setup $CASES                       # inputs, patch, compile (login node)
+python3 run_cases.py sherlock $CASES --time 02:00:00
+python3 run_cases.py sherlock s2c_hr --time 06:00:00    # longer wall time for the fine case
+for c in $CASES; do (cd runs/$c && sbatch jobsub); done
+```
+
+After the runs (the LSA takes a few minutes per case; use an interactive
+node, e.g. `sh_dev`):
+
+```bash
+python3 analyse.py $CASES && python3 ../results/make_readme.py
+```
+
+Step-2c sweep (one parameter changed from s2c_base, base resolution
+delta/dz = 5): Re = 250 and 1000; F0 = 0.01 and 0.04 m/s2 (run length
+scaled as F0^-1/2: 30 and 15 s); alpha = 0.3 and 0.5; beta = 0.15 (Re kept
+at 500, so nu = 4.0e-6 m2/s; dx = 3 mm, N = 33).
 
 ## Numerical notes
 

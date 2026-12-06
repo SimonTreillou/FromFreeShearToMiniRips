@@ -93,7 +93,7 @@ Flow from rest forced by a body force in an upper layer, constant in time (alpha
 
 Figure: [s2c_flat](step2c/figs/s2c_flat.png)
 
-### s2c_base
+### s2c_base_flatstart
 
 | x | D | delta | kdelta | t_peak | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s | force_var_lin | force_var |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -105,7 +105,7 @@ Figure: [s2c_flat](step2c/figs/s2c_flat.png)
 | 7.249 | 0.1167 | 0.01167 | 0.4445 | 14 | 3.999 | 10.4 | 33 | 0.2114 | 6.006 | 5.583 | nan | 0.1094 | 0.2252 | 0.07409 | 0.2701 | 0.001657 | -0.004416 | 0.004945 | 0.008971 |
 | 7.499 | 0.1001 | 0.01001 | 0.4397 | 13.2 | 3.999 | 9.798 | 30 | 0.1997 | 5.578 | 5.369 | nan | 0.1403 | 0.2588 | 0.09186 | 0.298 | 0.002163 | -0.003926 | 0.008705 | 0.01982 |
 
-Figure: [s2c_base](step2c/figs/s2c_base.png)
+Figure: [s2c_base_flatstart](step2c/figs/s2c_base_flatstart.png)
 
 
 ## Step 2b: 3D tanh shear layer (preliminary, coarse)
@@ -153,7 +153,9 @@ Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500
   at the surface.
 - Step 2c, flagged for review (draft diagnostic). Forcing constant in time
   from t = 0; single-wavelength seed at the local KH wavelength; window
-  rules as in the section header (runs and analysis of Dec 6).
+  rules as in the section header. s2c_base_flatstart is the local base run
+  with a flat initial surface; the cases run on Sherlock (s2c_base, the
+  sweep, s2c_hr) start from the steady setup (init_setup, default).
   - Flat control s2c_flat (same 2-wavelength window at 4 positions): k delta
     = 0.441, window [4.0, 8.8] s; G_sim = 4.48 at all 4 positions, equal to
     the global mode (4.48); G_lsa = 4.56. Earlier flat-control checks (up to
@@ -162,26 +164,26 @@ Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500
   - Forcing constant in time: the column-integrated force varies by at most
     0.9 % up to t1 (s2c_flat: 8e-5), and by up to 3.7 % over the whole run
     (s2c_flat: 0.5 %), once the billows deform the free surface.
-  - s2c_base: k delta = 0.44 at all stations. With a quadratic removed from
+  - s2c_base_flatstart: k delta = 0.44 at all stations. With a quadratic removed from
     w in each window (DETREND, see below): G_sim / G_lsa = 1.26, 0.99, 1.02,
     1.04, 1.02, 1.08, 1.04 at x = 6.0 to 7.5 m. With only the window mean
     removed: 0.89, 0.95, 0.75, 0.88, 0.89, 0.94, 0.91.
-  - s2c_base, early disturbance: switching the forcing on at t = 0 excites
+  - s2c_base_flatstart, early disturbance: switching the forcing on at t = 0 excites
     the basin seiche (top-level README, numerical notes). Its basin-scale w
     leaked into the KH bin and made A(t) irregular before about 5 s at
     x >= 6.5 m; with DETREND, A stays at the seed level until about 4 s. At
     x = 6.0 and 6.25 m, A reaches 1e-3 to 1e-2 by 4 s and the window ends at
     7.4 and 7.6 s; these windows reach into the forcing ramp (x = 5 to 6 m).
   - s2c_dbg_setup (6 s test, initial free surface = steady setup of the
-    forcing): free-surface change at x = 5 m at most 0.03 mm (s2c_base: up to
+    forcing): free-surface change at x = 5 m at most 0.03 mm (s2c_base_flatstart: up to
     1.8 mm), depth-mean u at most 0.9 mm/s at x = 7 m and 2.6 mm/s at
-    x = 8.5 m (s2c_base: about 10 and 22 mm/s).
-  - s2c_base, column profiles: depth mean of the CROCO columns (the seiche
+    x = 8.5 m (s2c_base_flatstart: about 10 and 22 mm/s).
+  - s2c_base_flatstart, column profiles: depth mean of the CROCO columns (the seiche
     velocity) +0.0000 to +0.0022 m/s at 4 s and -0.0033 to -0.0048 m/s at
     8 s (zero in the 1D model). With depth means removed, the profiles
     differ from the 1D model by 2.8 to 9.2 % at 4 s and 4.2 to 30 % at 8 s
     (largest shoreward).
-  - s2c_base dye (figure): at 14 s, a regular train of billows between x of
+  - s2c_base_flatstart dye (figure): at 14 s, a regular train of billows between x of
     about 6.6 and 7.9 m, and a large overturned structure at x of about 6.0
     to 6.4 m (onshore end of the forcing ramp). Stations beyond 7.5 m are not
     analysed (delta/dx < 5 there).

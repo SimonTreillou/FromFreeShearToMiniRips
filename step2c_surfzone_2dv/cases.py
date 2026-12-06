@@ -65,8 +65,10 @@ BASE2C.update(
     K_SEED=K_MAX_INVISCID,              # seed: single wavelength, k delta = K_SEED with the
                                         # local delta = beta D(x) (see run_cases.make_inputs)
     L_seed_wall=0.2,                    # seed tapered to 0 at the wall over this length
+    init_setup=True,                    # initial free surface = steady setup of the forcing
+                                        # (no seiche at the start; README numerical notes)
     stations=[6.0, 6.25, 6.5, 6.75, 7.0, 7.25, 7.5],
-    np_xi=4, flat=False)
+    np_xi=8, flat=False)
 
 
 def depth(c, x):
@@ -129,9 +131,21 @@ def make_cases():
         closed_x=False, wet_dry=False, np_xi=4, stations=[7.5])
     # Sherlock: delta/dz = 10 (N = 100), dx halved
     add("s2c_hr", dz_per_delta=10, np_xi=16)
-    # Diagnostic tests of the early disturbance in s2c_base (first 6 s, output
-    # every 0.02 s): forcing without seed, seed without forcing
-    dbg = dict(t_end=6.0, out_dt=0.02, np_xi=2)
+    # Sweep at base resolution (delta/dz = 5), one parameter at a time. The
+    # run length scales with the forcing time scale, t_end ~ F0^-1/2.
+    add("s2c_Re250", Re=250.0)
+    add("s2c_Re1000", Re=1000.0)
+    add("s2c_F001", bf_F0=0.01, t_end=30.0)
+    add("s2c_F004", bf_F0=0.04, t_end=15.0)
+    add("s2c_a03", bf_alpha=0.3)
+    add("s2c_a05", bf_alpha=0.5)
+    add("s2c_b015", bf_beta=0.15)
+    # Earlier local run of the base case with a flat initial surface (the
+    # seiche is excited at the start); kept for the diagnosis in the README
+    add("s2c_base_flatstart", init_setup=False, np_xi=4)
+    # Diagnostic tests of the early disturbance (first 6 s, flat initial
+    # surface, output every 0.02 s): forcing without seed, seed without forcing
+    dbg = dict(t_end=6.0, out_dt=0.02, np_xi=2, init_setup=False)
     add("s2c_dbg_noseed", amp_w=0.0, **dbg)
     add("s2c_dbg_noforce", bf_F0=0.0, **dbg)
     # initial free surface = steady setup of the forcing (no seiche at start)
