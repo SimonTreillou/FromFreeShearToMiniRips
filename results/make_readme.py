@@ -71,33 +71,32 @@ NOTES = """## Method notes
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s
   at the surface.
-- Step 2c, flagged for review (draft diagnostic, not yet defined). Forcing
-  constant in time from t = 0 (runs of Dec 6; the earlier runs with a 5 s
-  ramp were replaced).
-  - Forcing constant in time: column-integrated force at the stations varies
-    by at most 0.9 % up to the end of the linear windows (s2c_flat: 4e-5),
-    and by up to 3.7 % over the whole run (s2c_flat: 2.5 %), once the
-    billows deform the free surface.
-  - Forcing check, s2c_flat: column profile within 0.04 % of the 1D forced
-    column model at 4 and 8 s.
-  - s2c_flat (stands for D = 0.1 m, x = 7.5 m): Delta ln A = 6.10 (window),
-    5.99 (global modes), integral of sigma_LSA = 6.14 over [4.0, 10.0] s;
-    2.50 vs 2.49 over [4, 7] s; 3.59 vs 3.65 over [7, 10] s.
+- Step 2c, flagged for review (draft diagnostic). Forcing constant in time
+  from t = 0; single-wavelength seed at the local KH wavelength; window
+  rules as in the section header (runs and analysis of Dec 6).
+  - Flat control s2c_flat (same 2-wavelength window at 4 positions): k delta
+    = 0.441, window [4.0, 8.8] s; G_sim = 4.48 at all 4 positions, equal to
+    the global mode (4.48); G_lsa = 4.56. Earlier flat-control checks (up to
+    commit 996cadc) used the whole periodic domain as window and a random
+    multi-wavelength seed.
+  - Forcing constant in time: the column-integrated force varies by at most
+    0.9 % up to t1 (s2c_flat: 8e-5), and by up to 3.7 % over the whole run
+    (s2c_flat: 0.5 %), once the billows deform the free surface.
+  - s2c_base: k delta = 0.44 at all stations. G_sim / G_lsa = 0.89, 0.95,
+    0.75, 0.88, 0.89, 0.94, 0.91 at x = 6.0 to 7.5 m.
+  - s2c_base, A(t): irregular (about 5e-5 to 5e-4) at x >= 6.5 m until about
+    5 s, inside the window (start 4 s); the flat control has no such phase.
+    At x = 6.0 and 6.25 m, A reaches 1e-3 to 1e-2 by 4 s and the window ends
+    at 7.4 and 7.6 s; these windows reach into the forcing ramp (x = 5 to
+    6 m).
   - s2c_base, column profiles: depth mean of the CROCO columns +0.0000 to
     +0.0022 m/s at 4 s and -0.0033 to -0.0048 m/s at 8 s (zero in the 1D
     model). With depth means removed, the profiles differ from the 1D model
     by 2.8 to 9.2 % at 4 s and 4.2 to 30 % at 8 s (largest shoreward).
-  - s2c_base, A(t): a spike in the first second after the forcing starts,
-    then irregular values (1e-4 to 1e-3) until about 5 s at x >= 6.5 m,
-    inside the default window (start 4 s). G_*_8s start at 8 s. At x = 6.0
-    and 6.25 m the linear window ends at 6.8 s.
-  - s2c_base: at x = 6.0, 6.25, 6.5 and 7.25 m the selected k is the lowest
-    resolved bin (k delta about 0.22). The windows at 6.0 and 6.25 m reach
-    into the forcing ramp (x = 5 to 6 m).
-  - s2c_base dye (figure): at 14 s, billows between x of about 7.0 and 8.1 m,
-    and a large overturned structure at x of about 6.0 to 6.4 m (onshore end
-    of the forcing ramp). Stations beyond 7.5 m are not analysed
-    (delta/dx < 5 there).
+  - s2c_base dye (figure): at 14 s, a regular train of billows between x of
+    about 6.6 and 7.9 m, and a large overturned structure at x of about 6.0
+    to 6.4 m (onshore end of the forcing ramp). Stations beyond 7.5 m are not
+    analysed (delta/dx < 5 there).
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.
 """
@@ -107,25 +106,29 @@ def step2c():
     """One table per case (one row per station across the surf zone)."""
     p = os.path.join(HERE, "step2c", "summary.csv")
     s = ("## Step 2c: forced surf zone, 2DV (DRAFT diagnostic)\n\n"
-         "Flow from rest forced by a body force in an upper layer "
-         "(alpha = 0.4, beta = 0.1 of the local depth D; see "
-         "`step2c_surfzone_2dv/cases.py`). Per station: delta = beta D; "
-         "linear window [t0, t1] in s; dU_t1: velocity jump of the column "
-         "profile at t1 [m/s]; G_sim = ln A(t1) - ln A(t0) (windowed FFT, "
-         "width 2 local KH wavelengths); G_lsa = integral of the LSA growth "
-         "rate of the instantaneous column profile over the same window; "
-         "G_glob: global Fourier modes (periodic flat control only); "
-         "err_base_*: max |u_CROCO - u_1D| / max |u_1D| of the column profile "
-         "against a 1D forced column model at 4 and 8 s; err_shape_*: the same "
-         "with depth means removed; ubar_*: depth mean of the CROCO column [m/s]; "
-         "G_*_8s: G_sim and G_lsa with the window starting at 8 s; "
-         "force_var(_lin): max relative change of the column-integrated force "
-         "over the run (up to the end of the linear window).\n\n")
+         "Flow from rest forced by a body force in an upper layer, constant in "
+         "time (alpha = 0.4, beta = 0.1 of the local depth D; see "
+         "`step2c_surfzone_2dv/cases.py`). Seed: a single wavelength at the "
+         "local KH wavelength (k delta = 0.4446, delta = beta D). Per station: "
+         "k imposed (Fourier bin with the largest predicted amplification for "
+         "the 1D column-model profile up to t_peak, the time of the largest "
+         "windowed energy); linear window from t0 = 4 s to t1, the last time with "
+         "max |w_hp| <= 1 % of the current velocity jump; dU_t1: velocity jump "
+         "of the column profile at t1 [m/s]; G_sim = ln A(t1) - ln A(t0) "
+         "(windowed FFT, width 2 local KH wavelengths); G_lsa = integral of the "
+         "LSA growth rate of the instantaneous column profile over the same "
+         "window; G_glob: global Fourier modes (periodic flat control only; its "
+         "rows are 4 positions of the same window); err_base_*: max |u_CROCO - "
+         "u_1D| / max |u_1D| of the column profile against a 1D forced column "
+         "model at 4 and 8 s; err_shape_*: the same with depth means removed; "
+         "ubar_*: depth mean of the CROCO column [m/s]; force_var(_lin): max "
+         "relative change of the column-integrated force over the run (up to "
+         "t1). Times in s.\n\n")
     if not os.path.exists(p):
         return s + "No finished case yet.\n"
     rows = list(csv.DictReader(open(p)))
-    cols = ["x", "D", "delta", "kdelta", "t0", "t1", "n_fit", "dU_t1", "G_sim", "G_lsa",
-            "G_glob", "G_sim_8s", "G_lsa_8s", "err_base_4s", "err_base_8s",
+    cols = ["x", "D", "delta", "kdelta", "t_peak", "t0", "t1", "n_fit", "dU_t1", "G_sim", "G_lsa",
+            "G_glob", "err_base_4s", "err_base_8s",
             "err_shape_4s", "err_shape_8s", "ubar_4s", "ubar_8s", "force_var_lin", "force_var"]
     for n in dict.fromkeys(r["name"] for r in rows):
         rr = [r for r in rows if r["name"] == n]

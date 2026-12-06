@@ -76,7 +76,7 @@ def periodic_noise(x, y, Lx, Ly, kmax, lmax, rng, three_d):
 
 def write_initial(fname, LLm, MMm, N, dx, dy, h, U_of_z, envelope,
                   amp_w, kmax, lmax=0.0, seed=0, dye_of_z=None,
-                  remove_mean=True):
+                  remove_mean=True, phase=None):
     """Base flow u = U(z) (depth-mean removed per column) plus a small
     divergence-free random perturbation with max |w'| = amp_w.
 
@@ -87,6 +87,8 @@ def write_initial(fname, LLm, MMm, N, dx, dy, h, U_of_z, envelope,
     kmax,lmax : largest seeded x and y wavenumbers [rad/m]
     dye_of_z  : callable for the passive 'temp' field (Tcoef = 0)
     remove_mean : subtract the depth mean of U (zero net transport)
+    phase     : optional callable phi(x): single-wavelength seed sin(phi(x))
+                (2DV) instead of the random multi-mode seed
     """
     rng = np.random.default_rng(seed)
     three_d = MMm > 1
@@ -106,7 +108,12 @@ def write_initial(fname, LLm, MMm, N, dx, dy, h, U_of_z, envelope,
     v = np.zeros((N,) + hv.shape)
 
     # --- streamfunctions at w levels
-    n1 = periodic_noise(xu, yr, Lx, Ly, kmax, lmax, rng, three_d)
+    if phase is not None:
+        if three_d:
+            raise ValueError("single-wavelength seed is 2DV only")
+        n1 = np.broadcast_to(np.sin(phase(xu)), (len(yr), len(xu)))
+    else:
+        n1 = periodic_noise(xu, yr, Lx, Ly, kmax, lmax, rng, three_d)
     psi1 = envelope(zw_u, hu) * n1[None]
     if three_d:
         n2 = periodic_noise(xr, yv, Lx, Ly, kmax, lmax, rng, three_d)
@@ -167,7 +174,7 @@ def _divergence(u, v, w, dx, dy, zw_r):
 
 
 def write_initial_slope(fname, LLm, N, dx, h, D_wetdry, U_of_z, envelope,
-                        amp_w, kmax, seed=0, dye_of_z=None, taper=None):
+                        amp_w, kmax, seed=0, dye_of_z=None, taper=None, phase=None):
     """2DV initial state over a variable bottom with walls at both ends
     (step 2c). Base flow and perturbation come from one streamfunction psi
     at (u point, w level), so the state is divergence-free in CROCO's flux
@@ -185,6 +192,8 @@ def write_initial_slope(fname, LLm, N, dx, h, D_wetdry, U_of_z, envelope,
                 at the walls and the shoreline); u = 0 at the walls and where
                 D <= 2 D_wetdry
     dye_of_z  : callable dye(z, zb, D) at rho points
+    phase     : optional callable phi(x): single-wavelength seed sin(phi(x))
+                instead of the random multi-mode seed (kmax, seed unused)
     Dry cells: zeta = D_wetdry - h (water depth D_wetdry), no flow.
     """
     rng = np.random.default_rng(seed)
@@ -212,7 +221,10 @@ def write_initial_slope(fname, LLm, N, dx, h, D_wetdry, U_of_z, envelope,
     psi_b[-1] = 0.0                                      # exact zero flux (roundoff)
 
     # perturbation streamfunction: random phases, k <= kmax, zero at walls/dry
-    n1 = periodic_noise(xu, yr[:1], LLm * dx, dx, kmax, 0.0, rng, False)[0]
+    if phase is not None:
+        n1 = np.sin(phase(xu))
+    else:
+        n1 = periodic_noise(xu, yr[:1], LLm * dx, dx, kmax, 0.0, rng, False)[0]
     psi_p = envelope(zw_u, zb_u, Du) * (a * n1)[None]
     w_p = np.zeros((N + 1, LLm + 2))
     w_p[:, 1:-1] = -np.diff(psi_p, axis=1) / dx

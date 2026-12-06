@@ -215,6 +215,14 @@ times the cells x steps.
   `analyse.py` checks that the column-integrated force at each station stays
   constant (it depends on the local depth h + zeta): `force_var` in the
   results, at most 0.9 % up to the end of the linear windows.
+- **Seeds (step 2c onward, standing choice).** Local growth diagnostics use
+  a single-wavelength seed at the local KH wavelength (k delta = 0.4446 with
+  the local delta; chirped along the slope). With a random multi-wavelength
+  seed, the 2-wavelength analysis window of the flat control gave Delta ln A
+  from 5.07 to 6.62 at 8 positions (global mode 5.99, same 4-10 s window);
+  with the single-wavelength seed all positions give the global value
+  (5.98). A single-wavelength seed in 2DV does not seed subharmonics
+  (pairing).
 - **Step-2c forcing check.** On the flat periodic control, the column profile
   matches a 1D forced diffusion model to 0.04 % of its maximum at 4 and 8 s.
 

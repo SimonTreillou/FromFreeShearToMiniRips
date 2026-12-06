@@ -30,6 +30,11 @@ Viscosity: Re = U0 delta_ref / nu = 500 with U0 = 0.1 m/s and
 Resolution: uniform sigma levels, so delta/dz = beta N everywhere;
   dx = delta(x_res) / dz_per_delta with x_res = 7.5 m (D = 0.1 m), the
   shallowest analysis station.
+Seed: a single wavelength at the local KH wavelength, k delta = 0.4446 with
+  delta = beta D(x), so its wavelength follows the local depth along the
+  slope (capped where it would be shorter than 10 dx); vertical shape
+  sin(pi (z - z_b) / D); max |w'| = 1e-5 m/s. (Standing choice: always a
+  single-wavelength seed for local growth diagnostics.)
 Control s2c_flat: flat bottom D = D(7.5 m) = 0.1 m, periodic in x (8 local KH
   wavelengths), the same forcing with X = 1 everywhere and no setup (the
   depth mean accelerates). Checks the local diagnostic on a parallel flow.
@@ -56,7 +61,9 @@ BASE2C.update(
     dz_per_delta=5, x_res=7.5,          # delta/dz; dx from delta at x_res
     dx_over_dz=1.0, ndtfast=5,
     t_end=20.0, out_dt=0.2,             # [s]
-    amp_w=1e-5, kseed_delta=1.5,        # seed: max|w'| [m/s], k delta(x_res) <= 1.5
+    amp_w=1e-5,                         # seed: max|w'| [m/s]
+    K_SEED=K_MAX_INVISCID,              # seed: single wavelength, k delta = K_SEED with the
+                                        # local delta = beta D(x) (see run_cases.make_inputs)
     L_seed_wall=0.2,                    # seed tapered to 0 at the wall over this length
     stations=[6.0, 6.25, 6.5, 6.75, 7.0, 7.25, 7.5],
     np_xi=4, flat=False)

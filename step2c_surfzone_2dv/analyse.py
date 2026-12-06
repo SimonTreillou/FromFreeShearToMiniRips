@@ -29,7 +29,7 @@ amplification over the linear window rather than as one rate.
      k         imposed: the Fourier bin with the largest predicted
                amplification, integral of sigma_LSA(k, t) dt from 0 to t_peak,
                sigma_LSA here from the 1D column-model profile (no billows)
-     t0        time of the minimum of A(k, t) in [0, t_peak]
+     t0        fixed, T_START = 4 s (the seed is a single wavelength)
      t1        last time after t0 with max |w_hp| <= 0.01 dU(t) in the window
                (w_hp = w minus its running mean over lambda; dU(t) = velocity
                jump of the column profile at that time)
@@ -65,6 +65,7 @@ RUNS = os.path.join(HERE, "runs")
 OUT = os.path.join(HERE, "..", "results", "step2c")
 K_MAX = 0.4446
 N_WIN = 2            # window width in local KH wavelengths
+T_START = 4.0        # [s] start of the linear window (fixed)
 LIN_FRAC = 0.01      # end of the linear window: max |w_hp| <= LIN_FRAC dU(t)
 N_FLAT_WIN = 4       # s2c_flat: window positions across the periodic domain
 LSA_DT = 1.0         # [s] LSA sampling interval
@@ -203,7 +204,7 @@ def analyse(name, runs=RUNS, out=OUT):
         jm = int(np.argmax(amp_pred))
         m = ms[jm]
         s_l, s_lt = S[:, jm], S_t[:, jm]
-        i0 = int(np.argmin(A[:i_pk + 1, m]))
+        i0 = int(np.argmin(abs(t - T_START)))
         lin = wmax <= LIN_FRAC * dU
         i1 = i0 - 1
         while i1 + 1 < len(t) and lin[i1 + 1]:
