@@ -22,18 +22,22 @@ amplification over the linear window rather than as one rate.
      A(k, t)   w on a window of width 2 lambda centred at x_c, window mean
                removed, Hann-tapered, Fourier-transformed along x at each
                w level; A = sqrt(sum_z |w_k|^2 dz)
-     linear window: t >= T_START and max |w_hp| <= 0.01 U0 in the window
-               (w_hp = w minus its running mean over lambda: removes the
-               base-flow w); k: largest A at the end of the window, among
-               0.1 <= k delta <= 1.1
-     G_sim     ln A(t1) - ln A(t0) over the linear window
-     G_sim_8s, G_lsa_8s  the same from t = 8 s (sensitivity to the start)
-     G_lsa     integral of sigma_LSA(k, t) dt over the same window, sigma_LSA
-               from the LSA (rigid lid, CROCO viscous operator) of the
-               column profile, sampled every LSA_DT s and interpolated
-     sigma_sim(t) = d ln A / dt and sigma_LSA(t) are also stored (figure).
-   s2c_flat: also the global Fourier amplitude (periodic domain), as a check
-   of the windowed estimate.
+     sigma_LSA(k, t)  LSA (rigid lid, CROCO viscous operator) of the column
+               profile (u averaged over x_c +- lambda/2 along sigma levels),
+               sampled every LSA_DT s and interpolated (0 at t = 0, flow at rest)
+     t_peak    time of the largest windowed energy sum_k A^2 (0.1 <= k delta <= 1.1)
+     k         imposed: the Fourier bin with the largest predicted
+               amplification, integral of sigma_LSA(k, t) dt from 0 to t_peak,
+               sigma_LSA here from the 1D column-model profile (no billows)
+     t0        time of the minimum of A(k, t) in [0, t_peak]
+     t1        last time after t0 with max |w_hp| <= 0.01 dU(t) in the window
+               (w_hp = w minus its running mean over lambda; dU(t) = velocity
+               jump of the column profile at that time)
+     G_sim     ln A(t1) - ln A(t0)
+     G_lsa     integral of sigma_LSA(k, t) dt from t0 to t1
+   s2c_flat: the same window at 4 positions across the periodic domain
+   (rows x = window centre), plus G_glob from the global Fourier modes
+   (no window) at the same k.
 Numbers and figures only.
 """
 import argparse
@@ -61,9 +65,8 @@ RUNS = os.path.join(HERE, "runs")
 OUT = os.path.join(HERE, "..", "results", "step2c")
 K_MAX = 0.4446
 N_WIN = 2            # window width in local KH wavelengths
-T_START = 4.0        # [s] earliest start of the linear window
-T_START2 = 8.0       # [s] second start (sensitivity: after the early transient)
-LIN_FRAC = 0.01      # max |w_hp| <= LIN_FRAC U0
+LIN_FRAC = 0.01      # end of the linear window: max |w_hp| <= LIN_FRAC dU(t)
+N_FLAT_WIN = 4       # s2c_flat: window positions across the periodic domain
 LSA_DT = 1.0         # [s] LSA sampling interval
 N_LSA = 100          # Chebyshev points
 
@@ -113,12 +116,17 @@ def column_model(c, D, nu, t_out, setup, nz=400):
     return z, np.array(out)
 
 
-def column_profile(Dt, it, ic, half):
-    sl = slice(max(ic - half, 0), ic + half + 1)
-    ub = Dt["u"][it, :, sl].mean(1)
+def column_profile(Dt, it, ic, half, periodic=False):
+    idx = np.arange(ic - half, ic + half + 1)
+    ub = np.take(Dt["u"][it], idx, axis=-1, mode="wrap" if periodic else "clip").mean(1)
     zs = Dt["zw"][it, -1, ic]
     D = zs - Dt["zw"][it, 0, ic]
     return Dt["zr"][it, :, ic] - zs, ub, D
+
+
+def _zub(Dt, it, ic, half, periodic):
+    zrel, ub, D = column_profile(Dt, it, ic, half, periodic)
+    return D, zrel, ub
 
 
 def analyse(name, runs=RUNS, out=OUT):
@@ -132,7 +140,10 @@ def analyse(name, runs=RUNS, out=OUT):
     t_lsa = np.arange(LSA_DT, t[-1] + 1e-6, LSA_DT)
     i_lsa = [int(np.argmin(abs(t - tl))) for tl in t_lsa]
     rows, curves, prof = [], {}, {}
-    for xc in c["stations"]:
+    stations = c["stations"]
+    if c["flat"]:                         # same window at several positions
+        stations = [float(x[0] + d["Lx"] * (j + 0.5) / N_FLAT_WIN) for j in range(N_FLAT_WIN)]
+    for xc in stations:
         ic = int(np.argmin(abs(x - xc)))
         D0 = float(Dt["h"][ic])
         dl = be * D0
@@ -151,7 +162,7 @@ def analyse(name, runs=RUNS, out=OUT):
         err, err_sh, ubar = [], [], []
         for tc, umod in zip(tchk, um):
             it = int(np.argmin(abs(t - tc)))
-            zrel, ub, D = column_profile(Dt, it, ic, half)
+            zrel, ub, D = column_profile(Dt, it, ic, half, bool(c["flat"]))
             ui = np.interp(zrel, zm, umod)                      # zm: z - zeta in [-D0, 0]
             err.append(float(np.abs(ub - ui).max() / np.abs(umod).max()))
             # shape only: depth means removed from both (uniform sigma levels)
@@ -159,52 +170,50 @@ def analyse(name, runs=RUNS, out=OUT):
             ubar.append(float(ub.mean()))
             prof[(xc, tc)] = (zrel / D, ub, zm / D0, umod)
         # 2. growth
-        if c["flat"]:
-            sel = np.arange(len(x))                             # whole periodic domain
-            nw = len(sel)
-            ww = Dt["w"][:, :, sel] - Dt["w"][:, :, sel].mean(2, keepdims=True)
-            F = np.abs(np.fft.rfft(ww * np.hanning(nw), axis=2)) ** 2
-        else:
-            sel = np.where(abs(x - xc) <= 0.5 * N_WIN * lam)[0]
-            nw = len(sel)
-            ww = Dt["w"][:, :, sel] - Dt["w"][:, :, sel].mean(2, keepdims=True)
-            F = np.abs(np.fft.rfft(ww * np.hanning(nw), axis=2)) ** 2
+        per = bool(c["flat"])
+        hw = int(round(0.5 * N_WIN * lam / dx))
+        idx = np.arange(ic - hw, ic + hw + 1)                  # window, 2 lambda wide
+        nw = len(idx)
+        take = lambda a: np.take(a, idx, axis=-1, mode="wrap" if per else "clip")
+        w_all = Dt["w"]
+        whp = take(w_all - uniform_filter1d(w_all, nlam, axis=2, mode="wrap" if per else "nearest"))
+        ww = take(w_all)
+        ww = ww - ww.mean(2, keepdims=True)
+        F = np.abs(np.fft.rfft(ww * np.hanning(nw), axis=2)) ** 2
         k = 2 * np.pi * np.arange(nw // 2 + 1) / (nw * dx)
         ms = [m for m in range(1, len(k)) if 0.1 <= k[m] * dl <= 1.1]
         dz = np.gradient(Dt["zw"][:, :, ic], axis=1)
         A = np.sqrt((F * dz[:, :, None]).sum(1))
-        w_win = Dt["w"][:, :, sel]
-        whp = w_win - uniform_filter1d(w_win, nlam, axis=2, mode="wrap" if c["flat"] else "nearest")
         wmax = np.abs(whp).max(axis=(1, 2))
-        mask = (t >= T_START) & (wmax <= LIN_FRAC * U0)
-        # contiguous window from T_START until the first exceedance
-        if mask.any():
-            i0 = int(np.argmax(mask))
-            i1 = i0
-            while i1 + 1 < len(t) and mask[i1 + 1]:
-                i1 += 1
-        else:
-            i0 = i1 = -1
-        m = ms[int(np.argmax(A[i1, ms]))] if i1 >= 0 else ms[int(np.argmax(A[-1, ms]))]
-        # frozen LSA of the column profile, sampled every LSA_DT
-        s_l = []
-        for it in i_lsa:
-            zrel, ub, D = column_profile(Dt, it, ic, half)
-            s_l.append(sampled_lsa(D, zrel, ub, N_LSA).most_unstable(k[m], **visc)[0])
-        s_l = np.array(s_l)
-        s_lt = np.interp(t, t[i_lsa], s_l, left=0.0)
+        dU = np.array([np.ptp(column_profile(Dt, it, ic, half, per)[1]) for it in range(len(t))])
+        i_pk = int(np.argmax((A[:, ms] ** 2).sum(1)))
+        # LSA of the column profile for every bin, sampled every LSA_DT
+        S = np.array([[sampled_lsa(*_zub(Dt, it, ic, half, per), N_LSA).most_unstable(k[m], **visc)[0]
+                       for m in ms] for it in i_lsa])           # (n_lsa, n_bins)
+        S_t = np.array([np.interp(t, np.concatenate([[0.0], t[i_lsa]]),
+                                  np.concatenate([[0.0], S[:, j]])) for j in range(len(ms))]).T
+        # imposed k: largest predicted amplification up to t_peak for the 1D
+        # column-model profile (base flow without the instability)
+        t_m = np.concatenate([[0.0], t[i_lsa]])
+        t_m = t_m[t_m <= t[i_pk]]
+        zm1, um1 = column_model(c, D0, nu, t_m[1:], setup=not c["flat"])
+        S1 = np.array([[0.0] * len(ms)] + [[sampled_lsa(D0, zm1, u1, N_LSA).most_unstable(k[mm], **visc)[0]
+                                             for mm in ms] for u1 in um1])
+        amp_pred = np.trapezoid(S1, t_m, axis=0) if len(t_m) > 1 else S1[0]
+        jm = int(np.argmax(amp_pred))
+        m = ms[jm]
+        s_l, s_lt = S[:, jm], S_t[:, jm]
+        i0 = int(np.argmin(A[:i_pk + 1, m]))
+        lin = wmax <= LIN_FRAC * dU
+        i1 = i0 - 1
+        while i1 + 1 < len(t) and lin[i1 + 1]:
+            i1 += 1
         if i1 > i0:
             G_sim = float(np.log(A[i1, m] / A[i0, m]))
             G_lsa = float(np.trapezoid(s_lt[i0:i1 + 1], t[i0:i1 + 1]))
         else:
             G_sim = G_lsa = np.nan
-        j0 = int(np.argmin(abs(t - T_START2)))
-        if i1 > j0:
-            G_sim2 = float(np.log(A[i1, m] / A[j0, m]))
-            G_lsa2 = float(np.trapezoid(s_lt[j0:i1 + 1], t[j0:i1 + 1]))
-        else:
-            G_sim2 = G_lsa2 = np.nan
-        if c["flat"]:                                            # global modes (no window)
+        if per:                                                  # global modes (no window)
             Ag, kg = modal_amplitudes(Dt["w"], np.linspace(-D0, 0, d["N"] + 1), d["Lx"])
             mg = int(np.argmin(abs(kg - k[m])))
             G_glob = float(np.log(Ag[i1, mg] / Ag[i0, mg])) if i1 > i0 else np.nan
@@ -212,30 +221,29 @@ def analyse(name, runs=RUNS, out=OUT):
             G_glob = np.nan
         ssim = np.gradient(np.log(np.maximum(A[:, m], 1e-300)), t)
         ssim = uniform_filter1d(ssim, 5, mode="nearest")
-        it_end = i1 if i1 >= 0 else len(t) - 1
-        zrel, ub, D = column_profile(Dt, it_end, ic, half)
-        rows.append(dict(name=name, x=float(xc), D=D0, delta=dl, kdelta=float(k[m] * dl),
-                         t0=float(t[i0]) if i0 >= 0 else np.nan,
-                         t1=float(t[i1]) if i1 >= 0 else np.nan, n_fit=int(i1 - i0 + 1) if i0 >= 0 else 0,
-                         dU_t1=float(ub.max() - ub.min()),
+        rows.append(dict(name=name, x=float(x[ic] if not per else xc), D=D0, delta=dl,
+                         kdelta=float(k[m] * dl),
+                         t_peak=float(t[i_pk]), t0=float(t[i0]),
+                         t1=float(t[i1]) if i1 > i0 else np.nan, n_fit=int(max(i1 - i0 + 1, 0)),
+                         dU_t1=float(dU[i1]) if i1 > i0 else np.nan,
                          G_sim=G_sim, G_lsa=G_lsa, G_glob=G_glob,
-                         G_sim_8s=G_sim2, G_lsa_8s=G_lsa2,
                          err_base_4s=err[0], err_base_8s=err[1],
                          err_shape_4s=err_sh[0], err_shape_8s=err_sh[1], force_var=force_var,
-                         force_var_lin=float(np.abs(If[:i1 + 1] / If[0] - 1).max()) if i1 >= 0 else np.nan,
+                         force_var_lin=float(np.abs(If[:i1 + 1] / If[0] - 1).max()) if i1 > i0 else np.nan,
                          ubar_4s=ubar[0], ubar_8s=ubar[1]))
         curves[xc] = dict(A=A[:, m], ssim=ssim, slsa=s_l, i0=i0, i1=i1)
     os.makedirs(os.path.join(out, "figs"), exist_ok=True)
-    json.dump(dict(case=name, stations=rows, window_lambda=N_WIN, t_start=T_START,
+    json.dump(dict(case=name, stations=rows, window_lambda=N_WIN, lin_frac=LIN_FRAC,
                    curves={str(k_): dict(A=v["A"].tolist(), sigma_sim=v["ssim"].tolist(),
                                          sigma_lsa=v["slsa"].tolist()) for k_, v in curves.items()},
                    t=t.tolist(), t_lsa=t[i_lsa].tolist()),
               open(os.path.join(out, f"{name}.json"), "w"), default=float)
     _figure(name, c, Dt, rows, curves, prof, t[i_lsa], os.path.join(out, "figs", f"{name}.png"))
     for r in rows:
-        print(f"{name} x={r['x']:.2f} D={r['D']:.3f} kd={r['kdelta']:.3f} win=[{r['t0']:.1f},{r['t1']:.1f}]s "
+        print(f"{name} x={r['x']:.2f} D={r['D']:.3f} kd={r['kdelta']:.3f} t_peak={r['t_peak']:.1f} "
+              f"win=[{r['t0']:.1f},{r['t1']:.1f}]s "
               f"dU={r['dU_t1']:.3f} G_sim={r['G_sim']:.2f} G_lsa={r['G_lsa']:.2f} G_glob={r['G_glob']:.2f} "
-              f"G8: {r['G_sim_8s']:.2f} {r['G_lsa_8s']:.2f} err={r['err_base_4s']:.3f},{r['err_base_8s']:.3f} "
+              f"err={r['err_base_4s']:.3f},{r['err_base_8s']:.3f} "
               f"shape={r['err_shape_4s']:.3f},{r['err_shape_8s']:.3f} ubar={r['ubar_4s']:+.4f},{r['ubar_8s']:+.4f}")
     return rows
 
@@ -306,7 +314,7 @@ def main():
         done = {r["name"] for r in allrows}
         rows = [r for r in old if r["name"] not in done] + allrows
         with open(p, "w", newline="") as f:
-            wr = csv.DictWriter(f, fieldnames=list(allrows[0]))
+            wr = csv.DictWriter(f, fieldnames=list(allrows[0]), extrasaction="ignore", restval="")
             wr.writeheader(); wr.writerows(rows)
 
 
