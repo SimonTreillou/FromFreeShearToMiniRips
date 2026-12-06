@@ -1,0 +1,78 @@
+SURF_BODYFORCE: analytical body force in an upper layer, for step 2c.
+Patch of OCEAN/rhs3d.F of SimonTreillou/my_croco, branch dev, commit
+d5a190f. run_cases.py setup applies it to $CROCO_SRC/rhs3d.F and writes the
+result into the run directory, with surf_bodyforce.h (the parameters);
+jobcomp compiles these local files instead of the CROCO ones. CROCO itself
+is not modified. Apply by hand: patch -o rhs3d.F $CROCO_SRC/rhs3d.F surf_bodyforce.patch
+--- a/rhs3d.F
++++ b/rhs3d.F
+@@ -114,6 +114,10 @@
+ # ifdef MRL_WCI
+       real vstu,dudx,dvdx,ustv,dude,dvde
+ # endif
++# ifdef SURF_BODYFORCE
++#  include "surf_bodyforce.h"
++      real bf_x, bf_D, bf_z
++# endif
+ # include "openacc_work.h"
+ !
+ !--------------------------------------------------------------------
+@@ -1722,6 +1726,58 @@
+       enddo
+       enddo
+ # endif   /* MRL_WCI */
++# ifdef SURF_BODYFORCE
++!
++!======================================================================
++!
++!  Analytical body force in an upper layer (x direction only), e.g. a
++!  surf-zone forcing (momentum input by breaking spread over a roller
++!  layer). Acceleration [m/s2] at u points:
++!
++!    F = bf_F0 * X(x) * T(D) * 0.5*(1+tanh((z-zeta+a D)/(b D)))
++!
++!  z-zeta  height relative to the free surface; D = h + zeta, the local
++!          water depth; a = bf_alpha (base of the layer, as a fraction
++!          of D); b = bf_beta (half-thickness of the base, fraction of D)
++!  X(x)    raised cosine, 0 for x <= bf_x0, 1 for x >= bf_x1
++!  T(D)    1 - exp(-(D/bf_Dtaper)^2) (-> 0 at the shoreline)
++!  Constant in time (switched on at t = 0).
++!
++!  Parameters: surf_bodyforce.h, written into the run directory by
++!  FromFreeShearToMiniRips (run_cases.py setup), with this patched file.
++!  The term enters ru, hence also the barotropic forcing rufrc below.
++!
++!======================================================================
++!
++      do j=Jstr,Jend
++        do i=IstrU,Iend
++          bf_x=0.5*(xr(i-1,j)+xr(i,j))
++          if (bf_x.le.bf_x0) then
++            cff1=0.
++          elseif (bf_x.ge.bf_x1) then
++            cff1=1.
++          else
++            cff1=0.5*(1.-cos(pi*(bf_x-bf_x0)/(bf_x1-bf_x0)))
++          endif
++          bf_D=0.5*( z_w(i-1,j,N)-z_w(i-1,j,0)
++     &              +z_w(i  ,j,N)-z_w(i  ,j,0) )
++          cff1=cff1*bf_F0*(1.-exp(-(bf_D/bf_Dtaper)**2))
++#  ifdef MASKING
++          cff1=cff1*umask(i,j)
++#  endif
++#  ifdef WET_DRY
++          cff1=cff1*umask_wet(i,j)
++#  endif
++          do k=1,N
++            bf_z=0.5*( z_r(i-1,j,k)-z_w(i-1,j,N)
++     &                +z_r(i  ,j,k)-z_w(i  ,j,N) )
++            cff=0.5*on_u(i,j)*(Hz(i-1,j,k)+Hz(i,j,k))
++            ru(i,j,k)=ru(i,j,k) + cff*om_u(i,j)*cff1*0.5*(1.
++     &                +tanh((bf_z+bf_alpha*bf_D)/(bf_beta*bf_D)))
++          enddo
++        enddo
++      enddo
++# endif /* SURF_BODYFORCE */
+ # undef DC3D
+ # undef CF3D
+ !$acc wait(1,2)

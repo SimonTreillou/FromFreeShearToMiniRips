@@ -78,94 +78,29 @@ Figures:
 - [bl20_Re1e4](step1b/figs/bl20_Re1e4.png)
 - [par_Re1e4](step1b/figs/par_Re1e4.png)
 
-## Step 2a: shear layer on the 1/15 planar slope, 2DV (DRAFT diagnostic)
-
-Local growth rates at stations along x (windowed FFT of w, width 2 lambda_KH), compared with the LSA of the local column profile at the local depth D. The diagnostic is a draft, to be defined: see `step2a_slope_2dv/analyse.py` and the method notes. Non-dimensional with the global delta and U0; fit_t0 and fit_t1 in s.
-
-### s2a_tanh
-
-| x | D | delta_over_D | kdelta | sigma_sim_nd | sigma_lsa_t0_nd | sigma_lsa_mean_nd | sigma_lsa_t0_max_nd | fit_t0 | fit_t1 | n_fit |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 2.5 | 0.4 | 0.1 | 0.4459 | nan | 0.1556 | nan | 0.1556 | nan | nan | 0 |
-| 3 | 0.3999 | 0.1 | 0.4459 | nan | 0.1542 | nan | 0.1542 | nan | nan | 0 |
-| 3.5 | 0.3668 | 0.109 | 0.4428 | nan | 0.1545 | nan | 0.1545 | nan | nan | 0 |
-| 4 | 0.3333 | 0.12 | 0.6689 | 0.02477 | 0.1279 | 0.09811 | 0.1537 | 4 | 5 | 3 |
-| 4.5 | 0.3002 | 0.1332 | 0.2214 | 0.02354 | 0.1047 | 0.1035 | 0.1518 | 4 | 10 | 13 |
-| 5 | 0.2666 | 0.15 | 0.223 | 0.0424 | 0.1022 | 0.09838 | 0.1484 | 4.5 | 8.501 | 9 |
-| 5.5 | 0.2331 | 0.1716 | 0.6642 | 0.152 | 0.1196 | 0.02759 | 0.1404 | 4.5 | 7.001 | 6 |
-| 6 | 0.2 | 0.2 | 0.4459 | 0.1399 | 0.1229 | 0.01741 | 0.1229 | 5 | 7.001 | 5 |
-| 6.5 | 0.1664 | 0.2403 | 0.8856 | -0.01995 | -0.01149 | -0.02494 | 0.08121 | 10.5 | 27.5 | 33 |
-| 7 | 0.1334 | 0.2998 | 0.223 | nan | 0.008396 | nan | 0.008396 | nan | nan | 0 |
-| 7.5 | 0.09983 | 0.4007 | 0.8856 | 0.0006503 | -0.04002 | -0.01519 | -0.01811 | 3 | 27.5 | 50 |
-| 8 | 0.06679 | 0.5989 | 0.8919 | 0.009707 | -0.0408 | -0.01586 | -0.01682 | 3 | 27.5 | 48 |
-| 8.5 | 0.03321 | 1.204 | 0.4459 | 0.005795 | -0.02941 | -0.02768 | -0.02883 | 4 | 27.5 | 29 |
-
-Figure: [s2a_tanh](step2a/figs/s2a_tanh.png)
-
-### s2a_flat_tanh
-
-| x | D | delta_over_D | kdelta | sigma_sim_nd | sigma_lsa_t0_nd | sigma_lsa_mean_nd | sigma_lsa_t0_max_nd | fit_t0 | fit_t1 | n_fit |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 2.5 | 0.4 | 0.1 | 0.4459 | -0.04635 | 0.1556 | 0.08965 | 0.1556 | 4 | 27.5 | 30 |
-| 3 | 0.4 | 0.1 | 0.4459 | 0.1319 | 0.156 | 0.1327 | 0.156 | 4 | 13 | 19 |
-| 3.5 | 0.4 | 0.1 | 0.6642 | 0.138 | 0.1317 | 0.09442 | 0.1559 | 4 | 15 | 23 |
-| 4 | 0.4 | 0.1 | 0.6689 | 0.08734 | 0.1305 | 0.09486 | 0.156 | 4 | 16 | 25 |
-| 4.5 | 0.4 | 0.1 | 0.6642 | 0.08875 | 0.1317 | 0.08978 | 0.1559 | 4 | 20.5 | 34 |
-| 5 | 0.4 | 0.1 | 0.6689 | 0.08906 | 0.1305 | 0.08222 | 0.156 | 4 | 24 | 41 |
-| 5.5 | 0.4 | 0.1 | 0.6642 | 0.09407 | 0.1317 | 0.08304 | 0.1559 | 4 | 25 | 43 |
-| 6 | 0.4 | 0.1 | 0.6689 | 0.05133 | 0.1305 | 0.08332 | 0.156 | 4 | 23.5 | 40 |
-| 6.5 | 0.4 | 0.1 | 0.6642 | 0.1147 | 0.1317 | 0.08967 | 0.1559 | 4 | 20.5 | 34 |
-| 7 | 0.4 | 0.1 | 0.6689 | 0.108 | 0.1305 | 0.08896 | 0.156 | 4 | 20 | 33 |
-| 7.5 | 0.4 | 0.1 | 0.6642 | 0.1192 | 0.1317 | 0.09066 | 0.1559 | 4 | 20 | 33 |
-| 8 | 0.4 | 0.1 | 0.6689 | 0.1051 | 0.1305 | 0.08811 | 0.156 | 4 | 20.5 | 34 |
-| 8.5 | 0.4 | 0.1 | 0.6689 | 0.1052 | 0.1302 | 0.08545 | 0.1556 | 4 | 22.5 | 38 |
-
-Figure: [s2a_flat_tanh](step2a/figs/s2a_flat_tanh.png)
-
-### s2a_ut
-
-| x | D | delta_over_D | kdelta | sigma_sim_nd | sigma_lsa_t0_nd | sigma_lsa_mean_nd | sigma_lsa_t0_max_nd | fit_t0 | fit_t1 | n_fit |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 2.5 | 0.4 | 0.1 | 0.4459 | 0.03317 | 0.01213 | 0.01324 | 0.02271 | 28 | 40 | 3 |
-| 3 | 0.3999 | 0.1 | 0.4459 | 0.01152 | 0.01216 | 0.005075 | 0.02279 | 28 | 40 | 7 |
-| 3.5 | 0.3668 | 0.109 | 0.4428 | 0.01403 | 0.008676 | -0.009005 | 0.02321 | 26 | 42 | 9 |
-| 4 | 0.3333 | 0.12 | 0.6689 | 0.0134 | 0.02121 | -0.01169 | 0.02557 | 24 | 92.01 | 22 |
-| 4.5 | 0.3002 | 0.1332 | 0.6642 | 0.009691 | 0.01791 | -0.01843 | 0.02636 | 24 | 138 | 56 |
-| 5 | 0.2666 | 0.15 | 0.6689 | 0.006658 | 0.01297 | -0.02308 | 0.02505 | 24 | 186 | 82 |
-| 5.5 | 0.2331 | 0.1716 | 0.6642 | 0.005601 | 0.004823 | -0.0232 | 0.02004 | 30 | 198 | 85 |
-| 6 | 0.2 | 0.2 | 0.6689 | 0.001559 | -0.005048 | -0.02428 | 0.01153 | 54 | 198 | 73 |
-| 6.5 | 0.1664 | 0.2403 | 0.6642 | 0.0003212 | -0.01897 | -0.02261 | -0.003042 | 20 | 198 | 90 |
-| 7 | 0.1334 | 0.2998 | 0.6689 | -0.001197 | -0.03707 | -0.01961 | -0.0231 | 20 | 198 | 90 |
-| 7.5 | 0.09983 | 0.4007 | 0.8856 | -0.0009315 | -0.05611 | -0.02989 | -0.03459 | 20 | 198 | 90 |
-| 8 | 0.06679 | 0.5989 | 0.8919 | -0.0009692 | -0.1154 | -0.01754 | -0.03166 | 20 | 198 | 90 |
-| 8.5 | 0.03321 | 1.204 | 0.8919 | -0.0004789 | -0.06194 | -0.02982 | -0.02983 | 20 | 198 | 89 |
-
-Figure: [s2a_ut](step2a/figs/s2a_ut.png)
-
-
 ## Step 2c: forced surf zone, 2DV (DRAFT diagnostic)
 
-Flow from rest forced by a body force in an upper layer (alpha = 0.4, beta = 0.1 of the local depth D; see `step2c_surfzone_2dv/cases.py`). Per station: delta = beta D; linear window [t0, t1] in s; dU_t1: velocity jump of the column profile at t1 [m/s]; G_sim = ln A(t1) - ln A(t0) (windowed FFT, width 2 local KH wavelengths); G_lsa = integral of the LSA growth rate of the instantaneous column profile over the same window; G_glob: global Fourier modes (periodic flat control only); err_base_*: max |u_CROCO - u_1D| / max |u_1D| of the column profile against a 1D forced column model at 4 and 8 s; err_shape_*: the same with depth means removed; ubar_*: depth mean of the CROCO column [m/s]; G_*_8s: G_sim and G_lsa with the window starting at 8 s.
+Flow from rest forced by a body force in an upper layer (alpha = 0.4, beta = 0.1 of the local depth D; see `step2c_surfzone_2dv/cases.py`). Per station: delta = beta D; linear window [t0, t1] in s; dU_t1: velocity jump of the column profile at t1 [m/s]; G_sim = ln A(t1) - ln A(t0) (windowed FFT, width 2 local KH wavelengths); G_lsa = integral of the LSA growth rate of the instantaneous column profile over the same window; G_glob: global Fourier modes (periodic flat control only); err_base_*: max |u_CROCO - u_1D| / max |u_1D| of the column profile against a 1D forced column model at 4 and 8 s; err_shape_*: the same with depth means removed; ubar_*: depth mean of the CROCO column [m/s]; G_*_8s: G_sim and G_lsa with the window starting at 8 s; force_var(_lin): max relative change of the column-integrated force over the run (up to the end of the linear window).
 
 ### s2c_flat
 
-| x | D | delta | kdelta | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | G_sim_8s | G_lsa_8s | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 7.5 | 0.1 | 0.01 | 0.4446 | 4.001 | 12.4 | 43 | 0.1972 | 6.287 | 7.044 | 6.324 | 4.878 | 4.9 | 0.0005331 | 0.0005233 | 0.0003413 | 0.0004054 | 0.01226 | 0.04401 |
+| x | D | delta | kdelta | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | G_sim_8s | G_lsa_8s | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s | force_var_lin | force_var |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7.5 | 0.1 | 0.01 | 0.4446 | 4.001 | 10 | 31 | 0.1992 | 6.099 | 6.145 | 5.991 | 2.421 | 2.555 | 0.0003847 | 0.0004164 | 0.0003036 | 0.0003342 | 0.03201 | 0.06402 | 4.255e-05 | 0.02538 |
 
 Figure: [s2c_flat](step2c/figs/s2c_flat.png)
 
 ### s2c_base
 
-| x | D | delta | kdelta | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | G_sim_8s | G_lsa_8s | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 6 | 0.2001 | 0.02001 | 0.2229 | 4.199 | 9.198 | 26 | 0.1312 | 1.818 | 1.3 | nan | 0.3953 | 0.4524 | 0.207 | 0.05902 | 0.02131 | 0.02631 | 0.003497 | -0.001897 |
-| 6.25 | 0.1834 | 0.01834 | 0.2216 | 4.199 | 9.198 | 26 | 0.1342 | 2.18 | 1.441 | nan | 0.4611 | 0.5048 | 0.2341 | 0.05969 | 0.004665 | 0.07672 | 0.004236 | -0.002289 |
-| 6.5 | 0.1667 | 0.01667 | 0.222 | 4.199 | 13.4 | 47 | 0.2193 | 2.119 | 4.316 | nan | 3.307 | 3.292 | 0.2798 | 0.06936 | 0.008205 | 0.09056 | 0.005 | -0.002739 |
-| 6.75 | 0.1501 | 0.01501 | 0.4448 | 4.199 | 15.6 | 58 | 0.2672 | 3.377 | 8.153 | nan | 5.009 | 6.654 | 0.3269 | 0.08016 | 0.01198 | 0.1033 | 0.005784 | -0.003259 |
-| 7 | 0.1334 | 0.01334 | 0.4458 | 4.199 | 14.4 | 52 | 0.2421 | 4.336 | 7.469 | nan | 4.613 | 5.818 | 0.3758 | 0.09293 | 0.0165 | 0.1186 | 0.006584 | -0.003863 |
-| 7.25 | 0.1167 | 0.01167 | 0.2236 | 4.199 | 13.8 | 49 | 0.2309 | 3.04 | 6.276 | nan | 3.411 | 4.857 | 0.4264 | 0.108 | 0.02199 | 0.1371 | 0.007394 | -0.004558 |
-| 7.5 | 0.1001 | 0.01001 | 0.4428 | 4.199 | 13.2 | 46 | 0.2198 | 4.77 | 7.24 | nan | 4.529 | 5.186 | 0.4786 | 0.1258 | 0.02873 | 0.1597 | 0.008206 | -0.005345 |
+| x | D | delta | kdelta | t0 | t1 | n_fit | dU_t1 | G_sim | G_lsa | G_glob | G_sim_8s | G_lsa_8s | err_base_4s | err_base_8s | err_shape_4s | err_shape_8s | ubar_4s | ubar_8s | force_var_lin | force_var |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 6 | 0.2001 | 0.02001 | 0.2229 | 4.199 | 6.798 | 14 | 0.1334 | 0.8201 | 0.886 | nan | nan | nan | 0.03246 | 0.07844 | 0.02796 | 0.04224 | 6.709e-06 | -0.003301 | 0.007053 | 0.009145 |
+| 6.25 | 0.1834 | 0.01834 | 0.2216 | 4.199 | 6.798 | 14 | 0.1363 | 0.9628 | 0.9857 | nan | nan | nan | 0.03109 | 0.1412 | 0.03158 | 0.1825 | 0.0001721 | -0.003852 | 0.006315 | 0.03223 |
+| 6.5 | 0.1667 | 0.01667 | 0.222 | 4.199 | 10.8 | 34 | 0.2174 | 3.355 | 3.693 | nan | 1.244 | 1.946 | 0.04445 | 0.1565 | 0.04021 | 0.2026 | 0.0003659 | -0.004364 | 0.005309 | 0.03711 |
+| 6.75 | 0.1501 | 0.01501 | 0.4448 | 4.199 | 13.2 | 46 | 0.2688 | 3.831 | 7.456 | nan | 2.669 | 4.962 | 0.06059 | 0.1736 | 0.04898 | 0.2227 | 0.0006738 | -0.00471 | 0.009299 | 0.01974 |
+| 7 | 0.1334 | 0.01334 | 0.4458 | 4.199 | 12 | 40 | 0.244 | 4.856 | 6.693 | nan | 3.073 | 3.966 | 0.08304 | 0.1962 | 0.06013 | 0.2452 | 0.001151 | -0.00475 | 0.0033 | 0.007837 |
+| 7.25 | 0.1167 | 0.01167 | 0.2236 | 4.199 | 11.4 | 37 | 0.2333 | 3.269 | 5.629 | nan | 3.171 | 3.222 | 0.1094 | 0.2252 | 0.07411 | 0.2702 | 0.001657 | -0.004416 | 0.004945 | 0.006225 |
+| 7.5 | 0.1001 | 0.01001 | 0.4428 | 4.199 | 10.8 | 34 | 0.2222 | 5.42 | 6.245 | nan | 2.886 | 2.948 | 0.1402 | 0.2588 | 0.09186 | 0.2981 | 0.002163 | -0.003926 | 0.008705 | 0.02031 |
 
 Figure: [s2c_base](step2c/figs/s2c_base.png)
 
@@ -213,48 +148,32 @@ Figures: [s2b_Re500](step2b/figs/s2b_Re500.png), [surface](step2b/figs/s2b_Re500
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s
   at the surface.
-- Step 2a, flagged for review (draft diagnostic, not yet defined):
-  - Window W = 2 lambda_KH: the resolved wavenumbers are spaced by about
-    0.22 / delta, so only two or three of them fall in 0.1 <= k delta <= 1.1.
-  - The base flow is not forced and the basin is closed. The dye interface
-    (dye = 0.5) near the offshore wall rises from z = -0.10 m to -0.036 m by
-    35 delta/U0 and to -0.028 m by 69 delta/U0, at x = 1 and 2 m. This is the
-    same in s2a_tanh and in the flat-bottom control s2a_flat_tanh. By
-    69 delta/U0 the raised interface reaches x = 3 m (both cases) and x = 4 m
-    (z = -0.011 m, both cases).
-  - s2a_tanh: the fixed-depth layer (z0 = -0.1 m) meets the bed at x = 7.5 m.
-    At 35 and 69 delta/U0 there is no dye = 0.5 crossing at x = 6 and 7 m.
-    No fit window (n_fit = 0) at x = 2.5, 3.0, 3.5 and 7.0 m.
-  - s2a_flat_tanh: sigma_sim ranges from -0.046 (x = 2.5 m) to 0.138, and
-    sigma_lsa_mean from 0.082 to 0.133, over a flat bottom.
-  - Stations x = 2.5, 3.0 and 3.5 m have the toe (slope break at x = 3 m) in
-    their window. There max |w_hp| at t = 0 is 1.6e-3 m/s (s2a_tanh) and
-    1.4e-3 m/s (s2a_ut), above the 0.01 U0 threshold of the fit window, so
-    their fit windows are empty or short.
-  - s2a_ut (500 delta/U0): max |w| goes from 6.0e-3 m/s at t = 0 to 4.7e-2 m/s
-    at 250 delta/U0; max |u| from 0.093 to about 0.117 m/s. The dye at
-    x < 4 m is overturned by 250 delta/U0 (figure). A dye front 2 to 4 cells
-    wide in the lower half of the column sits at x = 2.66 m (250 delta/U0)
-    and x = 1.16 m (495 delta/U0); u and w are smooth across it.
-- Step 2c, flagged for review (draft diagnostic, not yet defined):
-  - Forcing check, flat periodic control (s2c_flat): column profile within
-    0.1 % of the 1D forced column model at 4 and 8 s.
-  - s2c_flat (x = 7.5 m stands for D = 0.1 m): Delta ln A = 6.29 (window),
-    6.32 (global modes), integral of sigma_LSA = 7.04 over [4.0, 12.4] s;
-    0.65 vs 1.38 over [4, 7] s; 5.64 vs 5.66 over [7, 12.4] s.
-  - s2c_base, column profiles: CROCO columns have a depth mean that the 1D
-    model (setup established instantly) does not have: +0.0035 to
-    +0.0082 m/s at 4 s, -0.0019 to -0.0053 m/s at 8 s. With the depth
-    means removed, the profiles differ from the 1D model by 0.5 to 2.9 % at
-    4 s and 2.6 to 16 % at 8 s (largest shoreward).
-  - s2c_base, A(t) has an early maximum (t of about 1 to 4 s) and a minimum
-    near 6.5 to 7 s at x >= 6.5 m, inside the default window (start 4 s).
-    The G_*_8s columns start the window at 8 s instead.
+- Step 2c, flagged for review (draft diagnostic, not yet defined). Forcing
+  constant in time from t = 0 (runs of Dec 6; the earlier runs with a 5 s
+  ramp were replaced).
+  - Forcing constant in time: column-integrated force at the stations varies
+    by at most 0.9 % up to the end of the linear windows (s2c_flat: 4e-5),
+    and by up to 3.7 % over the whole run (s2c_flat: 2.5 %), once the
+    billows deform the free surface.
+  - Forcing check, s2c_flat: column profile within 0.04 % of the 1D forced
+    column model at 4 and 8 s.
+  - s2c_flat (stands for D = 0.1 m, x = 7.5 m): Delta ln A = 6.10 (window),
+    5.99 (global modes), integral of sigma_LSA = 6.14 over [4.0, 10.0] s;
+    2.50 vs 2.49 over [4, 7] s; 3.59 vs 3.65 over [7, 10] s.
+  - s2c_base, column profiles: depth mean of the CROCO columns +0.0000 to
+    +0.0022 m/s at 4 s and -0.0033 to -0.0048 m/s at 8 s (zero in the 1D
+    model). With depth means removed, the profiles differ from the 1D model
+    by 2.8 to 9.2 % at 4 s and 4.2 to 30 % at 8 s (largest shoreward).
+  - s2c_base, A(t): a spike in the first second after the forcing starts,
+    then irregular values (1e-4 to 1e-3) until about 5 s at x >= 6.5 m,
+    inside the default window (start 4 s). G_*_8s start at 8 s. At x = 6.0
+    and 6.25 m the linear window ends at 6.8 s.
   - s2c_base: at x = 6.0, 6.25, 6.5 and 7.25 m the selected k is the lowest
     resolved bin (k delta about 0.22). The windows at 6.0 and 6.25 m reach
-    into the forcing ramp (x = 5 to 6 m), where the largest |w| sits at
-    early times (x = 5.45 m).
-  - s2c_base dye (figure): billows between x of about 7.3 and 8.3 m at 14 s.
-    Stations beyond 7.5 m are not analysed (delta/dx < 5 there).
+    into the forcing ramp (x = 5 to 6 m).
+  - s2c_base dye (figure): at 14 s, billows between x of about 7.0 and 8.1 m,
+    and a large overturned structure at x of about 6.0 to 6.4 m (onshore end
+    of the forcing ramp). Stations beyond 7.5 m are not analysed
+    (delta/dx < 5 there).
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.

@@ -37,12 +37,13 @@
 #define ANA_BSFLUX
 #define NO_FRCFILE
                          /* Step 2c: analytical body force in an upper layer
-                            (my_croco rhs3d.F; parameters in surf_bodyforce.h) */
+                            (patched rhs3d.F and surf_bodyforce.h in the run
+                            directory: common/croco_patches) */
 #${surf_bodyforce}  SURF_BODYFORCE
 #${pgf_flat}  PGF_FLAT_BOTTOM
 
 #include "cppdefs_dev.h"
-                         /* Sloping bed (step 2a): NBQ w = u dz_b/dx at the bed
+                         /* Sloping bed (step 2c): NBQ w = u dz_b/dx at the bed
                             instead of w = 0 (free slip, consistent with zero
                             drag). After cppdefs_dev.h, which undefines it. */
 #${nbq_freeslip}  NBQ_FREESLIP

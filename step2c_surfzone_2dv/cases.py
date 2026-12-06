@@ -1,14 +1,15 @@
 """Step 2c case definitions: primary (KH) billows in the surf zone, 2DV,
 forced by a body force in an upper layer (a roller-like momentum input).
 
-Domain: the shoreward part of the WaveBasin_CROCO profile (step 2a),
+Domain: the shoreward part of the WaveBasin_CROCO profile
   h = h0 - slope (x - xtoe), h0 = 0.4 m, xtoe = 3 m, slope 1/15, shoreline
   at x = 9 m. Closed wall at x_wall = 4.5 m (h = 0.3 m), dry beach up to
   x_end = 9.3 m (wet/dry). x below is the basin coordinate; the CROCO grid
   starts at 0 at the wall (x_grid = x - x_wall).
 
-Forcing (my_croco SURF_BODYFORCE, OCEAN/rhs3d.F), x direction only:
-  F = F0 R(t) X(x) T(D) 0.5 (1 + tanh((z - zeta + alpha D) / (beta D)))
+Forcing (SURF_BODYFORCE: common/croco_patches/surf_bodyforce.patch, applied
+to CROCO's rhs3d.F at setup), x direction only, constant in time from t = 0:
+  F = F0 X(x) T(D) 0.5 (1 + tanh((z - zeta + alpha D) / (beta D)))
   D local water depth. The layer base and its thickness scale with D, so
   the forced profile has the same shape (in z/D) at every x:
     alpha = 0.4   base of the forced layer at 0.4 D below the surface
@@ -17,13 +18,13 @@ Forcing (my_croco SURF_BODYFORCE, OCEAN/rhs3d.F), x direction only:
   X(x): 0 for x <= 5 m, raised cosine to 1 at x = 6 m (surf zone x >= 6 m,
         3 m from the shoreline); the ramp sets where the forced upper flow
         turns (w ~ U alpha D / 1 m).
-  T(D) = 1 - exp(-(D / 0.02 m)^2); R(t): raised cosine over 5 s.
+  T(D) = 1 - exp(-(D / 0.02 m)^2).
   F0 = 0.02 m/s2 per unit mass in the layer (depth mean about 0.4 F0,
   balanced by the setup once it forms; equivalent surface stress
   0.4 F0 D, about 1.6e-3 m2/s2 at D = 0.2 m). The flow starts from rest
   and is not steady: the velocity jump across the layer base grows by
-  about F0 per second (1D column estimate: 0.19 m/s at 12 s, 0.25 m/s at
-  15 s) until the layer goes unstable.
+  about F0 per second (1D column estimate, D = 0.133 m: 0.08, 0.16 and
+  0.24 m/s at 4, 8 and 12 s) until the layer goes unstable.
 Viscosity: Re = U0 delta_ref / nu = 500 with U0 = 0.1 m/s and
   delta_ref = beta D(x = 7 m) = 13.3 mm, so nu = 2.67e-6 m2/s.
 Resolution: uniform sigma levels, so delta/dz = beta N everywhere;
@@ -50,7 +51,7 @@ BASE2C.update(
     closed_x=True, wet_dry=True, D_wetdry=0.001,
     bf_F0=0.02, bf_alpha=0.4, bf_beta=0.1,
     bf_x0_basin=5.0, bf_x1_basin=6.0,   # X(x) ramp [m, basin coordinate]
-    bf_Dtaper=0.02, bf_tramp=5.0,
+    bf_Dtaper=0.02,
     U0=0.1, Re=500.0, x_ref=7.0,        # nu = U0 beta D(x_ref) / Re
     dz_per_delta=5, x_res=7.5,          # delta/dz; dx from delta at x_res
     dx_over_dz=1.0, ndtfast=5,

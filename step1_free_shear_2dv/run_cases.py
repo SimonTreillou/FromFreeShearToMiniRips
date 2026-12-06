@@ -41,6 +41,13 @@ def fill(template, out, values):
         f.write(txt)
 
 
+def patch_id():
+    """sha1 of the SURF_BODYFORCE patch (step 2c), stored in case.json."""
+    import hashlib
+    p = os.path.join(HERE, "..", "common", "croco_patches", "surf_bodyforce.patch")
+    return "surf_bodyforce.patch sha1 " + hashlib.sha1(open(p, "rb").read()).hexdigest()
+
+
 def git_commit(path):
     try:
         return subprocess.check_output(["git", "-C", path, "rev-parse", "HEAD"],
@@ -66,7 +73,7 @@ def renml(name):
 def template_values(c, d):
     vals = dict(name=c["name"], mpi="define" if ncores(c["name"]) > 1 else "undef",
                 ns_periodic="define" if d["MMm"] > 1 else "undef", nbq_wdif="define" if c["nbq_wdif"] else "undef",
-                ew_periodic="undef" if c.get("closed_x") else "define",     # step 2a: walls in x
+                ew_periodic="undef" if c.get("closed_x") else "define",     # step 2c: walls in x
                 wet_dry="define" if c.get("wet_dry") else "undef",
                 D_wetdry=f"{c.get('D_wetdry', 0.001):g}",
                 pgf_flat="undef" if c.get("slope") else "define",
@@ -85,7 +92,7 @@ def template_values(c, d):
 
 def make_inputs(c, d, rd):
     """grd.nc and ini.nc for a flat bottom, periodic in x (steps 1, 1b, 2b).
-    Step 2a replaces this function (sloping bottom, walls)."""
+    Step 2c replaces this function (sloping bottom, walls)."""
     LLm, MMm, N = d["LLm"], d["MMm"], d["N"]
     h = np.full((MMm + 2, LLm + 2), c["h"])
     write_grid(os.path.join(rd, "grd.nc"), LLm, MMm, d["dx"], d["dy"], h)
@@ -110,7 +117,13 @@ def setup(name):
     if c.get("bf_F0"):                                   # step 2c: body-force parameters
         fill("surf_bodyforce.h", os.path.join(rd, "surf_bodyforce.h"),
              {k: f"{d[k] if k in d else c[k]:.6e}" for k in
-              ("bf_F0", "bf_alpha", "bf_beta", "bf_x0", "bf_x1", "bf_Dtaper", "bf_tramp")})
+              ("bf_F0", "bf_alpha", "bf_beta", "bf_x0", "bf_x1", "bf_Dtaper")})
+        # CROCO's rhs3d.F with the SURF_BODYFORCE patch, compiled instead of
+        # the CROCO one (jobcomp copies local *.F over the sources)
+        subprocess.run(["patch", "-s", "-o", os.path.join(rd, "rhs3d.F"),
+                        os.path.join(CROCO_SRC, "rhs3d.F"),
+                        os.path.join(HERE, "..", "common", "croco_patches", "surf_bodyforce.patch")],
+                       check=True)
 
     info = make_inputs(c, d, rd)
 
@@ -123,6 +136,8 @@ def setup(name):
     meta = dict(case=c, derived=d, init=info, croco_src=CROCO_SRC,
                 croco_commit=git_commit(CROCO_SRC), repo_commit=git_commit(HERE),
                 build_ok=ok)
+    if c.get("bf_F0"):
+        meta["croco_patch"] = patch_id()
     with open(os.path.join(rd, "case.json"), "w") as f:
         json.dump(meta, f, indent=1, default=float)
     # keep the run directory light: remove build tree and croco helper files

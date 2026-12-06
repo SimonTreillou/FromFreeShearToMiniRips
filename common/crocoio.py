@@ -7,7 +7,7 @@ get_grid.F / get_initial.F (non-analytical configuration):
   v points   : y_v(j)   = (j - 1) dy,   j = 1..MMm+1
   levels     : z_w(k) = -h + k dz (k = 0..N), z_r(k) = -h + (k - 1/2) dz,
                uniform because theta_s = theta_b = 0 and hc -> infinity.
-Bathymetry may vary in x (step 2a/3), then z_w scales with the local depth.
+Bathymetry may vary in x (step 2c), then z_w scales with the local depth.
 
 Perturbation: divergence-free on the C-grid by construction, from two
 streamfunctions defined at (u-point, w-level) and (v-point, w-level):
@@ -169,7 +169,7 @@ def _divergence(u, v, w, dx, dy, zw_r):
 def write_initial_slope(fname, LLm, N, dx, h, D_wetdry, U_of_z, envelope,
                         amp_w, kmax, seed=0, dye_of_z=None, taper=None):
     """2DV initial state over a variable bottom with walls at both ends
-    (step 2a). Base flow and perturbation come from one streamfunction psi
+    (step 2c). Base flow and perturbation come from one streamfunction psi
     at (u point, w level), so the state is divergence-free in CROCO's flux
     form on the sigma grid:
       Hz_u u_k = psi_k - psi_{k-1}

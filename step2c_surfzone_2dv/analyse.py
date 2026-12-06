@@ -6,9 +6,12 @@ amplification over the linear window rather than as one rate.
 
   python3 analyse.py [case ...] [--runs DIR --out DIR]
 
+0. Forcing constant in time: force_var = max_t |I(t)/I(0) - 1|, I = column
+   integral of the force at the station, from the output zeta (whole run);
+   force_var_lin: the same up to the end of the linear window.
 1. Base-flow check (forcing implementation). At each station, the column
    profile u(z, t) (averaged over x_c +- lambda/2 along sigma levels) is
-   compared with a 1D column model: u_t = R(t) F0 T(D) phi(z) - G + nu u_zz,
+   compared with a 1D column model: u_t = F0 T(D) phi(z) - G + nu u_zz,
    u_z = 0 at bed and surface, phi the tanh layer shape of the forcing;
    G = depth mean of the forcing (setup established instantly) for the
    closed basin, G = 0 for the periodic flat control. err_base = max |u_sim
@@ -88,13 +91,8 @@ def forcing_shape(c, z_rel, D):
     return 0.5 * (1 + np.tanh((z_rel + al * D) / (be * D))) * (1 - np.exp(-(D / c["bf_Dtaper"]) ** 2))
 
 
-def ramp(c, t):
-    T = c["bf_tramp"]
-    return np.where(t < T, 0.5 * (1 - np.cos(np.pi * np.minimum(t, T) / T)), 1.0) if T > 0 else np.ones_like(t)
-
-
 def column_model(c, D, nu, t_out, setup, nz=400):
-    """1D column: u_t = R F0 phi - G + nu u_zz (implicit diffusion)."""
+    """1D column: u_t = F0 phi - G + nu u_zz (implicit diffusion)."""
     dz = D / nz
     z = -D + (np.arange(nz) + 0.5) * dz
     phi = c["bf_F0"] * forcing_shape(c, z, D)
@@ -110,7 +108,7 @@ def column_model(c, D, nu, t_out, setup, nz=400):
     while j < len(t_out):
         if t + 1e-9 >= t_out[j]:
             out.append(u.copy()); j += 1; continue
-        u = Ainv @ (u + dt * float(ramp(c, np.array(t + 0.5 * dt))) * phi)
+        u = Ainv @ (u + dt * phi)
         t += dt
     return z, np.array(out)
 
@@ -141,6 +139,12 @@ def analyse(name, runs=RUNS, out=OUT):
         lam = 2 * np.pi * dl / K_MAX
         nlam = max(3, int(round(lam / dx)))
         half = nlam // 2
+        # 0. forcing constant in time? Column-integrated force from the
+        #    output zeta (D = h + zeta changes the layer depth and T(D))
+        Dt_c = Dt["zw"][:, -1, ic] - Dt["zw"][:, 0, ic]
+        If = np.array([(forcing_shape(c, Dt["zr"][it, :, ic] - Dt["zw"][it, -1, ic], Dt_c[it])
+                        * np.diff(Dt["zw"][it, :, ic])).sum() for it in range(len(t))])
+        force_var = float(np.abs(If / If[0] - 1).max())
         # 1. base-flow check
         tchk = [4.0, 8.0]
         zm, um = column_model(c, D0, nu, tchk, setup=not c["flat"])
@@ -217,7 +221,8 @@ def analyse(name, runs=RUNS, out=OUT):
                          G_sim=G_sim, G_lsa=G_lsa, G_glob=G_glob,
                          G_sim_8s=G_sim2, G_lsa_8s=G_lsa2,
                          err_base_4s=err[0], err_base_8s=err[1],
-                         err_shape_4s=err_sh[0], err_shape_8s=err_sh[1],
+                         err_shape_4s=err_sh[0], err_shape_8s=err_sh[1], force_var=force_var,
+                         force_var_lin=float(np.abs(If[:i1 + 1] / If[0] - 1).max()) if i1 >= 0 else np.nan,
                          ubar_4s=ubar[0], ubar_8s=ubar[1]))
         curves[xc] = dict(A=A[:, m], ssim=ssim, slsa=s_l, i0=i0, i1=i1)
     os.makedirs(os.path.join(out, "figs"), exist_ok=True)

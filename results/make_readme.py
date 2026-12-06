@@ -71,71 +71,36 @@ NOTES = """## Method notes
   1e-5 m/s (U050: 6.4e-5), at most 1.5 % of max |w|. Flagged for review:
   late in their runs, res05 and cs10 (dt = 6e-3 s) reach 0.54 and 0.026 m/s
   at the surface.
-- Step 2a, flagged for review (draft diagnostic, not yet defined):
-  - Window W = 2 lambda_KH: the resolved wavenumbers are spaced by about
-    0.22 / delta, so only two or three of them fall in 0.1 <= k delta <= 1.1.
-  - The base flow is not forced and the basin is closed. The dye interface
-    (dye = 0.5) near the offshore wall rises from z = -0.10 m to -0.036 m by
-    35 delta/U0 and to -0.028 m by 69 delta/U0, at x = 1 and 2 m. This is the
-    same in s2a_tanh and in the flat-bottom control s2a_flat_tanh. By
-    69 delta/U0 the raised interface reaches x = 3 m (both cases) and x = 4 m
-    (z = -0.011 m, both cases).
-  - s2a_tanh: the fixed-depth layer (z0 = -0.1 m) meets the bed at x = 7.5 m.
-    At 35 and 69 delta/U0 there is no dye = 0.5 crossing at x = 6 and 7 m.
-    No fit window (n_fit = 0) at x = 2.5, 3.0, 3.5 and 7.0 m.
-  - s2a_flat_tanh: sigma_sim ranges from -0.046 (x = 2.5 m) to 0.138, and
-    sigma_lsa_mean from 0.082 to 0.133, over a flat bottom.
-  - Stations x = 2.5, 3.0 and 3.5 m have the toe (slope break at x = 3 m) in
-    their window. There max |w_hp| at t = 0 is 1.6e-3 m/s (s2a_tanh) and
-    1.4e-3 m/s (s2a_ut), above the 0.01 U0 threshold of the fit window, so
-    their fit windows are empty or short.
-  - s2a_ut (500 delta/U0): max |w| goes from 6.0e-3 m/s at t = 0 to 4.7e-2 m/s
-    at 250 delta/U0; max |u| from 0.093 to about 0.117 m/s. The dye at
-    x < 4 m is overturned by 250 delta/U0 (figure). A dye front 2 to 4 cells
-    wide in the lower half of the column sits at x = 2.66 m (250 delta/U0)
-    and x = 1.16 m (495 delta/U0); u and w are smooth across it.
-- Step 2c, flagged for review (draft diagnostic, not yet defined):
-  - Forcing check, flat periodic control (s2c_flat): column profile within
-    0.1 % of the 1D forced column model at 4 and 8 s.
-  - s2c_flat (x = 7.5 m stands for D = 0.1 m): Delta ln A = 6.29 (window),
-    6.32 (global modes), integral of sigma_LSA = 7.04 over [4.0, 12.4] s;
-    0.65 vs 1.38 over [4, 7] s; 5.64 vs 5.66 over [7, 12.4] s.
-  - s2c_base, column profiles: CROCO columns have a depth mean that the 1D
-    model (setup established instantly) does not have: +0.0035 to
-    +0.0082 m/s at 4 s, -0.0019 to -0.0053 m/s at 8 s. With the depth
-    means removed, the profiles differ from the 1D model by 0.5 to 2.9 % at
-    4 s and 2.6 to 16 % at 8 s (largest shoreward).
-  - s2c_base, A(t) has an early maximum (t of about 1 to 4 s) and a minimum
-    near 6.5 to 7 s at x >= 6.5 m, inside the default window (start 4 s).
-    The G_*_8s columns start the window at 8 s instead.
+- Step 2c, flagged for review (draft diagnostic, not yet defined). Forcing
+  constant in time from t = 0 (runs of Dec 6; the earlier runs with a 5 s
+  ramp were replaced).
+  - Forcing constant in time: column-integrated force at the stations varies
+    by at most 0.9 % up to the end of the linear windows (s2c_flat: 4e-5),
+    and by up to 3.7 % over the whole run (s2c_flat: 2.5 %), once the
+    billows deform the free surface.
+  - Forcing check, s2c_flat: column profile within 0.04 % of the 1D forced
+    column model at 4 and 8 s.
+  - s2c_flat (stands for D = 0.1 m, x = 7.5 m): Delta ln A = 6.10 (window),
+    5.99 (global modes), integral of sigma_LSA = 6.14 over [4.0, 10.0] s;
+    2.50 vs 2.49 over [4, 7] s; 3.59 vs 3.65 over [7, 10] s.
+  - s2c_base, column profiles: depth mean of the CROCO columns +0.0000 to
+    +0.0022 m/s at 4 s and -0.0033 to -0.0048 m/s at 8 s (zero in the 1D
+    model). With depth means removed, the profiles differ from the 1D model
+    by 2.8 to 9.2 % at 4 s and 4.2 to 30 % at 8 s (largest shoreward).
+  - s2c_base, A(t): a spike in the first second after the forcing starts,
+    then irregular values (1e-4 to 1e-3) until about 5 s at x >= 6.5 m,
+    inside the default window (start 4 s). G_*_8s start at 8 s. At x = 6.0
+    and 6.25 m the linear window ends at 6.8 s.
   - s2c_base: at x = 6.0, 6.25, 6.5 and 7.25 m the selected k is the lowest
     resolved bin (k delta about 0.22). The windows at 6.0 and 6.25 m reach
-    into the forcing ramp (x = 5 to 6 m), where the largest |w| sits at
-    early times (x = 5.45 m).
-  - s2c_base dye (figure): billows between x of about 7.3 and 8.3 m at 14 s.
-    Stations beyond 7.5 m are not analysed (delta/dx < 5 there).
+    into the forcing ramp (x = 5 to 6 m).
+  - s2c_base dye (figure): at 14 s, billows between x of about 7.0 and 8.1 m,
+    and a large overturned structure at x of about 6.0 to 6.4 m (onshore end
+    of the forcing ramp). Stations beyond 7.5 m are not analysed
+    (delta/dx < 5 there).
 - All runs: NBQ. Unless the case changes it: bulk viscosity beta = 0.3 (summed over horizontal directions),
   c_s = 20 m/s, rigid-lid LSA.
 """
-
-
-def step2a():
-    """One table per case (one row per station along the slope)."""
-    p = os.path.join(HERE, "step2a", "summary.csv")
-    s = ("## Step 2a: shear layer on the 1/15 planar slope, 2DV (DRAFT diagnostic)\n\n"
-         "Local growth rates at stations along x (windowed FFT of w, width 2 lambda_KH), "
-         "compared with the LSA of the local column profile at the local depth D. "
-         "The diagnostic is a draft, to be defined: see `step2a_slope_2dv/analyse.py` "
-         "and the method notes. Non-dimensional with the global delta and U0; fit_t0 and fit_t1 in s.\n\n")
-    if not os.path.exists(p):
-        return s + "No finished case yet.\n"
-    rows = list(csv.DictReader(open(p)))
-    cols = ["x", "D", "delta_over_D", "kdelta", "sigma_sim_nd", "sigma_lsa_t0_nd",
-            "sigma_lsa_mean_nd", "sigma_lsa_t0_max_nd", "fit_t0", "fit_t1", "n_fit"]
-    for n in dict.fromkeys(r["name"] for r in rows):
-        rr = [r for r in rows if r["name"] == n]
-        s += f"### {n}\n\n{table(rr, cols, f)}\n\nFigure: [{n}](step2a/figs/{n}.png)\n\n"
-    return s
 
 
 def step2c():
@@ -153,13 +118,15 @@ def step2c():
          "err_base_*: max |u_CROCO - u_1D| / max |u_1D| of the column profile "
          "against a 1D forced column model at 4 and 8 s; err_shape_*: the same "
          "with depth means removed; ubar_*: depth mean of the CROCO column [m/s]; "
-         "G_*_8s: G_sim and G_lsa with the window starting at 8 s.\n\n")
+         "G_*_8s: G_sim and G_lsa with the window starting at 8 s; "
+         "force_var(_lin): max relative change of the column-integrated force "
+         "over the run (up to the end of the linear window).\n\n")
     if not os.path.exists(p):
         return s + "No finished case yet.\n"
     rows = list(csv.DictReader(open(p)))
     cols = ["x", "D", "delta", "kdelta", "t0", "t1", "n_fit", "dU_t1", "G_sim", "G_lsa",
             "G_glob", "G_sim_8s", "G_lsa_8s", "err_base_4s", "err_base_8s",
-            "err_shape_4s", "err_shape_8s", "ubar_4s", "ubar_8s"]
+            "err_shape_4s", "err_shape_8s", "ubar_4s", "ubar_8s", "force_var_lin", "force_var"]
     for n in dict.fromkeys(r["name"] for r in rows):
         rr = [r for r in rows if r["name"] == n]
         s += f"### {n}\n\n{table(rr, cols, f)}\n\nFigure: [{n}](step2c/figs/{n}.png)\n\n"
@@ -186,7 +153,6 @@ def main():
                           "Non-dimensional with the surface velocity Us and depth h: "
                           "sigma h / Us, k h (columns named *kdelta*/*_nd* as in step 1). "
                           "Re_h = Us h / nu. Negative rates: least damped mode."))
-    parts.append(step2a())
     parts.append(step2c())
     p2 = sorted(glob.glob(os.path.join(HERE, "step2b", "*.json")))
     s = "## Step 2b: 3D tanh shear layer (preliminary, coarse)\n\n"

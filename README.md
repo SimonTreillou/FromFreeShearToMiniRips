@@ -7,9 +7,9 @@ beach with possible mini-rips.
 |------|---------------|--------|
 | 1  | 2DV, flat bottom, no waves, tanh shear layer, initial-value problem. Validation against linear stability analysis (LSA); sensitivity to Re (5 to 2000), shear, confinement, numerics | done: 23 cases (see results/README.md) |
 | 1b | as 1, undertow-like profiles: parabolic (no inflection point) and parabolic with a bed layer (inflection point) | done: 5 cases, ndtfast = 5 (see numerical notes) |
-| 2a | as 1 over the WaveBasin_CROCO bathymetry (0.4 m flat to x = 3 m, 1/15 beach, shoreline at 9 m, wet/dry, walls at both ends). Two initial profiles: tanh with fixed delta in the upper column, undertow-like scaled with the local depth | coarse runs (delta/dz = 5) done: s2a_tanh, s2a_ut, flat control s2a_flat_tanh; delta/dz = 10 cases ready for Sherlock; local-growth diagnostic is a draft |
+| 2a | as 1 over the WaveBasin_CROCO beach, unforced | dropped (Dec 2026), replaced by 2c (forced base flow). Code and results are in the git history (commit 9a71558) |
 | 2b | as 1, 3D: secondary instability, i.e. the "mini-rips" of this project (see below) | preliminary coarse run done (delta/dz = 5, ndtfast = 5); 3D phase not finished at t_end. `s2b_hr` (delta/dz = 10, 2 x 2 wavelengths, 200 delta/U0) ready for Sherlock |
-| 2c | 2DV, surf zone of the WaveBasin_CROCO beach only (wall at x = 4.5 m, shoreline at 9 m, wet/dry), flow from rest forced by a body force in an upper layer (a roller-like momentum input, my_croco `SURF_BODYFORCE`); primary (KH) billows at the base of the forced layer | coarse runs (delta/dz = 5) done: s2c_base and the flat periodic control s2c_flat; forcing checked against a 1D column model; `s2c_hr` (delta/dz = 10) ready for Sherlock; growth diagnostic is a draft |
+| 2c | 2DV, surf zone of the WaveBasin_CROCO beach only (wall at x = 4.5 m, shoreline at 9 m, wet/dry), flow from rest forced by a body force in an upper layer, constant in time (a roller-like momentum input, `SURF_BODYFORCE`); primary (KH) billows at the base of the forced layer | coarse runs (delta/dz = 5) done: s2c_base and the flat periodic control s2c_flat; forcing checked against a 1D column model; `s2c_hr` (delta/dz = 10) ready for Sherlock; growth diagnostic is a draft |
 | 3  | 3D + sloping bottom, no waves; onshore surface stress drives a pseudo-undertow (setup plus return flow) | waits for the basin geometry |
 | 4a | as 3, undertow-shaped wave-averaged forcing **without** vortex force | not started |
 | 4b | as 4a **with** vortex force (Stokes drift x vorticity, Craik-Leibovich) | not started |
@@ -54,8 +54,6 @@ step1_free_shear_2dv/
   templates/jobsub SLURM script for Sherlock (run_cases.py sherlock <case>)
 step1b_undertow_2dv/   cases.py + run_cases.py (uses step-1 templates and runner),
                        dt_tests.py (time-step tests of the surface mode)
-step2a_slope_2dv/      cases.py, run_cases.py (sloping-bottom inputs), analyse.py
-                       (draft local growth diagnostic)
 step2b_free_shear_3d/  cases.py + run_cases.py (3D, periodic in x and y), analyse.py
 step2c_surfzone_2dv/   cases.py, run_cases.py (surf-zone domain, body force), analyse.py
                        (1D column check of the forcing, draft growth diagnostic)
@@ -68,11 +66,13 @@ CROCO from [SimonTreillou/my_croco](https://github.com/SimonTreillou/my_croco)
 (`dev` branch). The commit used is stored in each `runs/<case>/case.json`. All
 steps use a non-analytical configuration (`testcase_name = ''`), with grid and
 initial state written by `common/crocoio.py`. Steps 1 to 2b use unmodified
-CROCO. Step 2c needs the `SURF_BODYFORCE` key, added on the my_croco branch
-`claude/happy-einstein-9y4vka` (`OCEAN/rhs3d.F`, default parameters in
-`OCEAN/surf_bodyforce.h`; `run_cases.py setup` writes the case's
-`surf_bodyforce.h` into the run directory, where it overrides the default).
-The step-2a bathymetry follows
+CROCO. Step 2c adds the `SURF_BODYFORCE` key, kept in this repository as a
+patch of CROCO's `rhs3d.F` (`common/croco_patches/surf_bodyforce.patch`,
+against my_croco `dev` d5a190f). `run_cases.py setup` writes the patched
+`rhs3d.F` and the case's `surf_bodyforce.h` into the run directory; jobcomp
+compiles these local files instead of the CROCO ones, so CROCO itself is not
+modified. The patch hash is stored in `case.json`.
+The step-2c bathymetry follows
 [SimonTreillou/WaveBasin_CROCO](https://github.com/SimonTreillou/WaveBasin_CROCO)
 (`base/ana_grid.F`: h = h0 - slope max(x - xtoe, 0)); the wave maker is
 replaced by a closed wall.
@@ -100,14 +100,7 @@ cd ../step2b_free_shear_3d && python3 run_cases.py setup all && python3 run_case
 python3 analyse.py                   # results/step2b/
 ```
 
-Step 2a uses its own runner (sloping-bottom inputs) and analysis:
-
-```bash
-cd step2a_slope_2dv && python3 run_cases.py setup s2a_tanh && python3 run_cases.py run s2a_tanh
-python3 analyse.py s2a_tanh          # results/step2a/
-```
-
-Step 2c (CROCO_SRC must point to the my_croco branch with `SURF_BODYFORCE`):
+Step 2c (setup applies `common/croco_patches/surf_bodyforce.patch`; needs `patch`):
 
 ```bash
 cd step2c_surfzone_2dv && python3 run_cases.py setup s2c_flat s2c_base && python3 run_cases.py run s2c_flat s2c_base
@@ -119,7 +112,7 @@ Cost: about 1e-6 core-seconds per cell and time step with ndtfast = 5
 
 ## Running on Sherlock
 
-The cases ending in `_hr` (s2b_hr, s2a_tanh_hr, s2a_ut_hr, s2c_hr) are meant for
+The cases ending in `_hr` (s2b_hr, s2c_hr) are meant for
 Sherlock. On a login node, with the modules of
 `step1_free_shear_2dv/templates/jobsub` loaded (gcc, openmpi, netcdf, hdf5,
 netcdf-c, netcdf-fortran) and Python with numpy, scipy, matplotlib, netCDF4:
@@ -146,18 +139,11 @@ template.
 | case | cells | steps | MPI ranks | estimate | his.nc |
 |---|---|---|---|---|---|
 | s2b_hr | 280 x 280 x 100 | 105 680 | 64 (8 x 8) | about 250 core-h | about 10 GB |
-| s2a_tanh_hr | 2752 x 100 | 93 408 | 16 | about 7 core-h | small |
-| s2a_ut_hr | 2752 x 100 | 667 200 | 16 | about 55 core-h | small |
 | s2c_hr | 4800 x 100 | 266 700 | 16 | about 30 core-h | about 1.8 GB |
 
-s2c_hr needs `CROCO_SRC` on the my_croco branch with `SURF_BODYFORCE`
-(`git -C $HOME/my_croco checkout claude/happy-einstein-9y4vka` before setup).
-
-The estimates use the cost measured here; Sherlock nodes may differ. On the
-1376 x 50 grid with 4 cores, s2a_tanh and s2a_ut ran at about 60 time steps
-per second; the `_hr` estimates scale this by 8 (twice the cells in x and z,
-twice the steps). s2c_base (2400 x 50, 134 633 steps) took 3430 s on 4 cores;
-s2c_hr has 8 times the cells x steps.
+The estimates use the cost measured here; Sherlock nodes may differ.
+s2c_base (2400 x 50, 134 633 steps) took 3515 s on 4 cores; s2c_hr has 8
+times the cells x steps.
 
 ## Numerical notes
 
@@ -201,17 +187,15 @@ s2c_hr has 8 times the cells x steps.
   Fr = U0/sqrt(gh) is below 0.16 in all cases. CROCO has no rigid-lid option
   (NBQ always solves the free surface), so the runs keep it; it is also the
   configuration of steps 3 to 5 and gives a surface signature.
-- **Sloping bed (step 2a).** Without `NBQ_FREESLIP`, NBQ sets w = 0 at the bed
+- **Sloping bed (step 2c).** Without `NBQ_FREESLIP`, NBQ sets w = 0 at the bed
   (`step3d_w.F`, `step3d_fast.F`). Over a slope with near-bed flow this
-  contradicts the free-slip bed: the first step-2a test grew a bottom-level
-  jet of 0.5 m/s at the beach toe within 0.5 s. `NBQ_FREESLIP` (w = u dz_b/dx
+  contradicts the free-slip bed: a first sloping-bed test (dropped step 2a)
+  grew a bottom-level jet of 0.5 m/s at the beach toe within 0.5 s. `NBQ_FREESLIP` (w = u dz_b/dx
   at the bed) is defined for sloping cases, after `cppdefs_dev.h`, which
   undefines it. On a flat bed the two are identical.
-- **Step-2a initial state.** Base flow and seed come from one streamfunction
-  on the sigma grid (`write_initial_slope`): zero net flux in every column,
-  discrete flux divergence about 1e-17. With closed walls the base flow has
-  to turn at the offshore wall: it is tapered over 1 m there, which gives a
-  recirculation with w up to 0.011 m/s (0.1 U0) at t = 0.
+- **Sloping-bed initial state.** The seed comes from a streamfunction on the
+  sigma grid (`write_initial_slope`): zero net flux in every column,
+  discrete flux divergence about 1e-17.
 - The shear layer is not forced (steps 1 to 2b): it thickens by viscous
   diffusion. The analysis therefore also runs the LSA on the simulated mean
   profile over the fit window.
@@ -224,13 +208,15 @@ s2c_hr has 8 times the cells x steps.
   such a layer force (`SURF_BODYFORCE`), with base and thickness scaled
   with the local depth.
 - **CROCO time.** CROCO's `time` is in seconds since a reference date (from
-  the units of the initial file), not since the start of the run.
-  `SURF_BODYFORCE` therefore ramps with `time - time_start`. The first
-  step-2c test used `time` and skipped the ramp (forcing 6.8 times too large
-  at t = 2.2 s); it was rerun.
+  the units of the initial file), not since the start of the run. Code that
+  needs the elapsed time must use `time - time_start`.
+- **Step-2c forcing in time.** The forcing is constant from t = 0 (no ramp).
+  An earlier version ramped it up over 5 s; those runs were replaced.
+  `analyse.py` checks that the column-integrated force at each station stays
+  constant (it depends on the local depth h + zeta): `force_var` in the
+  results, at most 0.9 % up to the end of the linear windows.
 - **Step-2c forcing check.** On the flat periodic control, the column profile
-  matches a 1D forced diffusion model to within 2.9, 1.4 and 0.5 % of its
-  maximum at t = 1, 2 and 4.2 s.
+  matches a 1D forced diffusion model to 0.04 % of its maximum at 4 and 8 s.
 
 ## References
 
